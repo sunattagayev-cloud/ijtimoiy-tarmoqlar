@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import json
+import tomllib
 import re
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -170,12 +171,19 @@ def _font_css(folder: Path) -> str:
     return "\n".join(rules)
 
 
+def _inline_svg(path: Path) -> str:
+    return "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
+
+
 def build_dashboard(settings: Settings, day: date, generated: datetime,
                     source: Path = SOURCE_DIR) -> Path:
-    data = json.dumps(collect_data(settings, day, generated), ensure_ascii=False,
-                      separators=(",", ":"))
+    content = collect_data(settings, day, generated)
+    content["meta"]["agency"] = tomllib.loads((source / "agentlik.toml").read_text("utf-8"))
+    data = json.dumps(content, ensure_ascii=False, separators=(",", ":"))
     data = data.replace("<", "\\u003c")  # post matni sahifa kodiga aralashib ketmasin
     parts = {
+        "/*ICON*/": _inline_svg(source / "belgi.svg"),
+        "/*LOGO*/": _inline_svg(source / "logo.svg"),
         "/*FONTS*/": _font_css(source / "fonts"),
         "/*STYLE*/": (source / "style.css").read_text(encoding="utf-8"),
         "/*DATA*/": data,

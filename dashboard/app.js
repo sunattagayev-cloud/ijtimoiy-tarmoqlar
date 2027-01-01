@@ -425,7 +425,13 @@ const MEASURES = {
 /* ------------------------------------------------------------------ 6. Maydon: tashkilotlar pufakchalari */
 
 const field = (() => {
-  const RAMP = ["#2c639c", "#2b8fae", "#4fc0b8", "#c3f2e4"];
+  const RAMP = ["--r0", "--r1", "--r2", "--r3"];
+  let ink = {};
+  const readInk = () => {
+    const css = getComputedStyle(document.documentElement), get = (name) => css.getPropertyValue(name).trim();
+    ink = { ramp: RAMP.map(get), ring: get("--ring"), dark: get("--bubble-ink"), soft: get("--on-band") };
+  };
+  let pulse = null; // yangi slogan chiqqanda doiralardan o'tadigan to'lqin
   const LEVELS = ["3 tagacha", "3–10", "10–25", "25 dan ko‘p"];
   let canvas, context, nodes = [], labels = [], width = 0, height = 0, hovered = null, frame = 0, visible = true, born = 0, watcher, resizer;
 
@@ -486,7 +492,7 @@ const field = (() => {
           const before = old.get(n.row.org.i), seed = n.row.org.i * 1.7;
           const perWeek = n.row.posts === null ? 0 : n.row.posts / data.range.days * 7;
           nodes.push({
-            row: n.row, tx: cx + n.px, ty: cy + n.py, tr: n.r, seed, silent: !perWeek, color: RAMP[level(perWeek)], light: level(perWeek) >= 2,
+            row: n.row, tx: cx + n.px, ty: cy + n.py, tr: n.r, seed, silent: !perWeek, level: level(perWeek),
             x: before ? before.x : width / 2 + Math.cos(seed) * width * 0.5, y: before ? before.y : height + 40 + (seed % 90), r: before ? before.r : 0,
             vx: 0, vy: 0, delay: before ? 0 : Math.min(500, nodes.length * 2.4),
           });
@@ -520,6 +526,8 @@ const field = (() => {
     const ratio = Math.min(2, devicePixelRatio || 1), calm = still(), age = now - born;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
+    const front = pulse ? (now - pulse.from) * 0.62 : 0;
+    if (pulse && front > Math.hypot(width, height) + 320) pulse = null;
     nodes.forEach((n) => {
       if (calm) { n.x = n.tx; n.y = n.ty; n.r = n.tr; }
       else if (age > n.delay) {
@@ -528,9 +536,12 @@ const field = (() => {
         n.x += n.vx; n.y += n.vy; n.r += (n.tr - n.r) * 0.11;
       }
       if (n.r < 0.3) return;
-      context.beginPath(); context.arc(n.x, n.y, n.silent ? Math.max(1, n.r - 0.8) : n.r, 0, 7);
-      if (n.silent) { context.lineWidth = 1.5; context.strokeStyle = "#8ba3da"; context.stroke(); }
-      else { context.fillStyle = n.color; context.fill(); }
+      const lift = pulse ? Math.exp(-(((Math.hypot(n.x - pulse.x, n.y - pulse.y) - front) / 85) ** 2)) : 0;
+      const r = n.r * (1 + lift * 0.07) + lift * 1.2;
+      context.beginPath(); context.arc(n.x, n.y, n.silent ? Math.max(1, r - 0.8) : r, 0, 7);
+      if (n.silent) { context.lineWidth = 1.5; context.strokeStyle = ink.ring; context.stroke(); }
+      else { context.fillStyle = ink.ramp[n.level]; context.fill(); }
+      if (lift > 0.03 && !n.silent) { context.globalAlpha = lift * 0.3; context.fillStyle = "#fff"; context.fill(); context.globalAlpha = 1; }
       if (n === hovered) { context.beginPath(); context.arc(n.x, n.y, n.r + 3, 0, 7); context.lineWidth = 2.5; context.strokeStyle = "#fff"; context.stroke(); }
     });
     const reveal = calm ? 1 : Math.min(1, Math.max(0, (age - 500) / 500));
@@ -541,12 +552,12 @@ const field = (() => {
       const text = label(n);
       if (!text) return;
       context.font = text.font;
-      context.fillStyle = n.light && !n.silent ? "#0c2050" : "#fff";
+      context.fillStyle = n.level >= 1 && !n.silent ? ink.dark : "#fff";
       text.rows.forEach((row, i) => context.fillText(row, n.x, n.y + (i - (text.rows.length - 1) / 2) * text.size));
     });
     labels.forEach((l) => {
       context.fillStyle = "#fff"; context.font = '600 15px "Golos Text", sans-serif'; context.fillText(l.name, l.x, l.y);
-      context.fillStyle = "#b9c8ec"; context.font = '400 13px "Golos Text", sans-serif'; context.fillText(`${l.count} tashkilot`, l.x, l.y + 16);
+      context.fillStyle = ink.soft; context.font = '400 13px "Golos Text", sans-serif'; context.fillText(`${l.count} tashkilot`, l.x, l.y + 16);
     });
     context.globalAlpha = 1;
   }
@@ -586,6 +597,7 @@ const field = (() => {
       watcher.observe(canvas); resizer.observe(canvas);
       document.addEventListener("visibilitychange", wake);
     }
+    readInk();
     canvas.setAttribute("aria-label", "Tashkilotlar maydoni: doira kattaligi obunachilar soni, rangi postlar chastotasi. Xuddi shu sonlar Reyting bo‘limidagi jadvalda.");
     box.append(canvas);
     measure(data);
@@ -599,9 +611,16 @@ const field = (() => {
     if (!data.rows.some((r) => r.followers !== null)) { nodes = []; labels = []; } else layout(data);
     wake();
   }
-  return { mount, key: () => h("div", { class: "field-key" },
+  /* To'lqin slogan turgan joydan boshlanadi. */
+  function ripple(source) {
+    if (!canvas || !canvas.isConnected || !visible || still()) return;
+    const a = source.getBoundingClientRect(), b = canvas.getBoundingClientRect();
+    pulse = { from: performance.now(), x: a.left + a.width / 2 - b.left, y: a.top + a.height / 2 - b.top };
+    wake();
+  }
+  return { mount, ripple, recolor: () => { readInk(); if (canvas && canvas.isConnected) wake(); }, key: () => h("div", { class: "field-key" },
     h("p", null, "Doira kattaligi: obunachilar soni. Rangi: haftasiga nechta post."),
-    h("ul", null, h("li", null, h("i", { class: "ring" }), "post yo‘q"), RAMP.map((c, i) => h("li", null, swatch(c), LEVELS[i])))) };
+    h("ul", null, h("li", null, h("i", { class: "ring" }), "post yo‘q"), RAMP.map((c, i) => h("li", null, swatch(`var(${c})`), LEVELS[i])))) };
 })();
 
 /* ------------------------------------------------------------------ 7. E'tiborga loyiq */
@@ -1102,22 +1121,110 @@ function go(view) {
   if (document.startViewTransition && !still()) document.startViewTransition(change); else change();
 }
 
-const themeButton = document.getElementById("theme");
-function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  themeButton.textContent = theme === "dark" ? "Yorug‘ rejim" : "Tungi rejim";
-  try { localStorage.setItem("rejim", theme); } catch (error) { /* xotira yopiq bo'lsa ham ishlaydi */ }
-}
-let savedTheme = null;
-try { savedTheme = localStorage.getItem("rejim"); } catch (error) { /* xotira yopiq */ }
-setTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-themeButton.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+/* ------------------------------------------------------------------ 11. Agentlik, slogan va ko'rinish */
 
+const AGENCY = D.meta.agency;
+const GLYPHS = {
+  plane: "M21 4 3 11l6 2.2M21 4l-3.2 15.5L9 13.2M21 4 9 13.2V19l3.2-3.4",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3.3 9.5h17.4M3.3 14.5h17.4M12 3c-5 5.6-5 12.4 0 18 5-5.6 5-12.4 0-18",
+  sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5",
+  sun: "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8",
+  moon: "M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2",
+};
+const glyph = (id) => s("svg", { viewBox: "0 0 24 24", class: "glyph", "aria-hidden": "true" }, s("path", { d: GLYPHS[id] }));
+const agencyLinks = () => [["plane", "Telegram", " kanalimiz", AGENCY.telegram], ["globe", "Sayt", "imiz", AGENCY.sayt]]
+  .filter(([, , , url]) => safeUrl(url || ""))
+  .map(([icon, text, extra, url]) => h("a", { class: "ghost", href: url, target: "_blank", rel: "noopener" }, glyph(icon), h("span", null, text, h("span", { class: "extra" }, extra))));
+
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch (error) { return null; } },
+  set(key, value) { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (error) { /* xotira yopiq bo'lsa ham ishlaydi */ } },
+};
+const page = document.documentElement;
+const themeButton = h("button", { class: "ghost", type: "button", onclick: () => { const next = page.dataset.theme === "dark" ? "light" : "dark"; store.set("rejim", next); setTheme(next); } });
+function setTheme(theme) {
+  page.dataset.theme = theme;
+  themeButton.replaceChildren(glyph(theme === "dark" ? "sun" : "moon"), h("span", { class: "text" }, theme === "dark" ? "Kun" : "Tun", h("span", { class: "extra" }, " rejimi")));
+  field.recolor();
+}
+
+const COLORS = [["", "SNS ko‘k", "#1d71b8"], ["firuza", "Firuza", "#0b8a94"], ["yashil", "Yashil", "#1f8a4c"], ["binafsha", "Binafsha", "#6a4cc4"],
+  ["anor", "Anor", "#a8324a"], ["zar", "Zarg‘aldoq", "#c25a12"], ["grafit", "Grafit", "#4a5563"]];
+function setColor(id) {
+  if (id) page.dataset.rang = id; else delete page.dataset.rang;
+  field.recolor();
+}
+const look = document.getElementById("look");
+const lookButton = h("button", { class: "ghost", type: "button", popovertarget: "look" }, glyph("sliders"), h("span", { class: "text" }, "Ko‘rinish"));
+function drawLook() {
+  const current = COLORS.find(([id]) => id === (page.dataset.rang || "")) || COLORS[0], on = page.dataset.slogan !== "off";
+  const pick = (id) => { store.set("rang", id || null); setColor(id); drawLook(); look.querySelector('[aria-pressed="true"]').focus(); };
+  look.replaceChildren(
+    h("h2", { id: "look-title" }, "Ko‘rinish"),
+    h("h3", null, "Asosiy rang", h("span", null, current[1])),
+    h("div", { class: "colors", role: "group", "aria-label": "Asosiy rang" }, COLORS.map(([id, name, color]) =>
+      h("button", { type: "button", title: name, "aria-label": name, "aria-pressed": String(id === current[0]), style: { "--c": color }, onclick: () => pick(id) }))),
+    h("label", null, h("input", { type: "checkbox", checked: on, onchange: (e) => { store.set("slogan", e.target.checked ? null : "off"); setSlogans(e.target.checked); } }), "Sloganlar almashib tursin"),
+    h("button", { class: "plain", type: "button", onclick: () => { store.set("rang", null); store.set("slogan", null); setColor(""); setSlogans(true); drawLook(); } }, "Asl holatiga qaytarish"),
+    h("p", { class: "note" }, "Tanlov faqat shu brauzerda saqlanadi."));
+}
+look.addEventListener("beforetoggle", (e) => {
+  if (e.newState !== "open") return;
+  drawLook();
+  const box = lookButton.getBoundingClientRect();
+  look.style.top = box.bottom + 8 + "px";
+  look.style.right = Math.max(12, document.documentElement.clientWidth - box.right) + "px";
+});
+
+/* Yuqoridagi va pastdagi slogan bir vaqtda almashadi, lekin matni har xil. */
+const SLOGAN_TIME = 7000;
+const sloganNodes = [document.getElementById("slogan"), h("p", { class: "slogan" })];
+let sloganAt = Math.floor(Math.random() * (AGENCY.sloganlar.length || 1)), sloganHold = false;
+function setSlogans(on) { if (on) delete page.dataset.slogan; else page.dataset.slogan = "off"; }
+function drawSlogan() {
+  const list = AGENCY.sloganlar;
+  sloganNodes.forEach((node, k) => {
+    const text = list[(sloganAt + k * (list.length >> 1)) % list.length] || "";
+    node.replaceChildren(h("span", null, text.split(" ").flatMap((word, i) => [i ? " " : null, h("span", { class: "word" }, h("span", { style: { "--i": i } }, word))])));
+    node.classList.remove("out"); node.classList.add("in");
+  });
+  field.ripple(sloganNodes[0]);
+}
+function nextSlogan() {
+  if (sloganHold || document.hidden || page.dataset.slogan === "off" || AGENCY.sloganlar.length < 2) return;
+  sloganAt = (sloganAt + 1) % AGENCY.sloganlar.length;
+  if (still()) return drawSlogan();
+  sloganNodes.forEach((node) => { node.classList.remove("in"); node.classList.add("out"); });
+  setTimeout(drawSlogan, 620);
+}
+sloganNodes.forEach((node) => { // o'qib olish uchun to'xtaydi
+  node.addEventListener("pointerenter", () => { sloganHold = true; });
+  node.addEventListener("pointerleave", () => { sloganHold = false; });
+});
+
+const logo = document.getElementById("logo"), home = document.getElementById("home");
+home.href = AGENCY.sayt; logo.alt = AGENCY.nom;
+document.getElementById("asof").textContent = `Ma’lumot: ${isoLabel(D.meta.day)} oxiriga`;
+document.getElementById("actions").append(...agencyLinks(), lookButton, themeButton);
 const made = D.meta.generated.slice(0, 16).split("T");
-document.getElementById("foot").append(h("span", null, `Ma’lumot: ${isoLabel(D.meta.day)} oxiriga`), h("span", null, `Sahifa yangilangan: ${isoLabel(made[0])}, ${made[1]}`), h("span", null, "Manba: tashkilotlarning ochiq sahifalari va rasmiy API’lar"));
+document.getElementById("foot").append(
+  h("div", { class: "foot-main" },
+    h("a", { class: "logo", href: AGENCY.sayt, target: "_blank", rel: "noopener" }, h("img", { src: logo.src, width: 224, height: 74, alt: AGENCY.nom })),
+    sloganNodes[1], h("div", { class: "foot-links" }, agencyLinks())),
+  h("div", { class: "foot-line" },
+    h("p", { class: "copy" }, `© ${Math.max(2027, Number(made[0].slice(0, 4)))} ${AGENCY.nom}`),
+    h("p", null, `Sahifa yangilangan: ${isoLabel(made[0])}, ${made[1]}`),
+    h("p", null, "Manba: tashkilotlarning ochiq sahifalari va rasmiy API’lar")));
+
+const savedColor = store.get("rang");
+if (COLORS.some(([id]) => id === savedColor)) setColor(savedColor);
+setSlogans(store.get("slogan") !== "off");
+setTheme(store.get("rejim") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
 readHash();
 addEventListener("hashchange", () => { readHash(); update(); });
 let lastWidth = innerWidth, resizeTimer;
 addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; mounted.slice(state.view === "umumiy" ? 1 : 0).forEach((run) => run()); } }, 150); });
 update();
+drawSlogan();
+setInterval(nextSlogan, SLOGAN_TIME);

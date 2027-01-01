@@ -1,0 +1,22 @@
+# Dashboarddagi agentlik ma'lumotlari. Tahrirlab saqlasangiz (commit), sayt 1-2 daqiqada yangilanadi.
+
+nom = "Standard and Sensitive Ratings"
+sayt = "https://snsratings.uz/"
+telegram = "https://t.me/snsratings"
+
+# Har 7 soniyada almashadi. Qo'shish, o'chirish yoki tartibini o'zgartirish mumkin.
+# Eng yaxshi uzunlik: 50 belgigacha. Logotip: logo.svg, brauzer belgisi: belgi.svg.
+sloganlar = [
+  "Ishonch muloqotdan boshlanadi",
+  "Raqamlar gapirsa, qaror aniq bo‘ladi",
+  "Har bir post mijoz bilan yangi suhbat ochadi",
+  "Ochiq ma’lumot adolatli bahoga yo‘l ochadi",
+  "Bugungi faollik ertangi obro‘ni quradi",
+  "Mijoz ovozi eng muhim ko‘rsatkich",
+  "Kuzatamiz, taqqoslaymiz, xulosa sizdan",
+  "Ijtimoiy tarmoq tashkilotning ochiq eshigi",
+  "Har bir layk ortida tirik odam turadi",
+  "Obunachi soni boshlanish, ishonch esa natija",
+  "Har kuni yangi ma’lumot, har kuni aniq manzara",
+  "Shaffoflik bozorni kuchli qiladi",
+]

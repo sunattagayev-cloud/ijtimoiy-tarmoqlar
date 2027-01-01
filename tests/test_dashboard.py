@@ -55,7 +55,17 @@ def test_hidden_sector_is_collected_but_not_shown(filled):
 def test_page_is_self_contained_and_post_text_cannot_break_out(filled):
     html = build_dashboard(filled, DAY, NOW).read_text(encoding="utf-8")
     assert "<script>alert(1)" not in html
-    assert not re.search(r"/\*(FONTS|STYLE|DATA|SCRIPT)\*/", html)
+    assert not re.search(r"/\*(ICON|LOGO|FONTS|STYLE|DATA|SCRIPT)\*/", html)
     assert not re.search(r'(src|href)="(https?:)?//', html)
     embedded = re.search(r'id="data">(.*?)</script>', html, flags=re.S).group(1)
     assert json.loads(embedded)["top"]["x"] == ["</script><script>alert(1)</script>"]
+
+
+def test_agency_logo_links_and_slogans_reach_the_page(filled):
+    html = build_dashboard(filled, DAY, NOW).read_text(encoding="utf-8")
+    agency = json.loads(re.search(r'id="data">(.*?)</script>', html, flags=re.S).group(1))["meta"]["agency"]
+    assert agency["nom"] == "Standard and Sensitive Ratings"
+    assert agency["sayt"].startswith("https://") and agency["telegram"].startswith("https://t.me/")
+    assert html.count("data:image/svg+xml;base64,") == 2  # logotip va brauzer belgisi
+    slogans = agency["sloganlar"]
+    assert len(slogans) == len(set(slogans)) >= 2 and max(map(len, slogans)) <= 60

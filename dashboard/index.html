@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ijtimoiy tarmoqlar monitoringi</title>
+<title>Ijtimoiy tarmoqlar monitoringi – Standard and Sensitive Ratings</title>
 <meta name="description" content="Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligi">
+<link rel="icon" type="image/svg+xml" href="/*ICON*/">
 <style>
 /*FONTS*/
 /*STYLE*/
@@ -14,11 +15,19 @@
 <a class="skip" href="#view">Asosiy qismga o‘tish</a>
 <header class="top">
   <div class="bar">
-    <p class="brand">Ijtimoiy tarmoqlar monitoringi</p>
+    <a class="logo" id="home" target="_blank" rel="noopener"><img id="logo" src="/*LOGO*/" width="151" height="50" alt="Standard and Sensitive Ratings"></a>
+    <div class="title">
+      <p class="brand">Ijtimoiy tarmoqlar monitoringi</p>
+      <p class="asof" id="asof"></p>
+    </div>
+    <div class="actions" id="actions"></div>
+  </div>
+  <div class="bar under">
     <nav class="tabs" id="tabs" aria-label="Bo‘limlar"></nav>
-    <button class="ghost" id="theme" type="button"></button>
+    <p class="slogan" id="slogan"></p>
   </div>
 </header>
+<div class="look" id="look" popover role="dialog" aria-labelledby="look-title"></div>
 <div class="filters" id="filters" role="group" aria-label="Filtrlar"></div>
 <main id="view" tabindex="-1"></main>
 <footer class="foot" id="foot"></footer>

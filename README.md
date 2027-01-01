@@ -44,6 +44,8 @@ Excel hisobot ham tayyorlanadi: **Actions** → oxirgi "Kunlik yig'ish" → **Ar
 
 **Chiqarilgan havolalar.** Takror, ishlamaydigan yoki boshqa hisobga olib boradigan havolalar `config/chiqarilgan_havolalar.xlsx` da sababi bilan turadi. To'g'ri havolani topsangiz, qatorni tegishli ro'yxatga qo'shing.
 
+**Logotip, sloganlar va havolalar.** `dashboard/agentlik.toml`: agentlik nomi, sayt, Telegram kanal va sloganlar ro'yxati. Logotip `dashboard/logo.svg`, brauzer belgisi `dashboard/belgi.svg`. Saqlasangiz (commit), sayt 1-2 daqiqada yangilanadi.
+
 **Sohani dashboarddan yashirish.** `config/settings.toml` dagi `hidden_sectors`. Yashirilgan soha yig'ilaveradi, faqat ko'rsatilmaydi.
 
 **Hozir ishga tushirish.** Actions → "Kunlik yig'ish" → **Run workflow**. Odatda faqat oldingi kun uchun olinmagan hisoblar yig'iladi; hammasini qayta yig'ish uchun `only_missing` belgisini olib tashlang.

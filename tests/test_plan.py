@@ -9,7 +9,7 @@ from collector import storage
 from collector.__main__ import make_plan
 from collector.accounts import load_accounts
 from collector.models import OK, Result
-from tests.conftest import TZ
+from conftest import TZ
 
 NO_KEYS: dict = {}
 

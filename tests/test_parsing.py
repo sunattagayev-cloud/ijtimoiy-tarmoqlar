@@ -3,7 +3,6 @@ import pytest
 
 from collector import accounts
 from collector.settings import ROOT
-from collector.sources.facebook import parse_public_page
 from collector.textutil import clean_text, parse_count, parse_duration, parse_iso_duration, redact
 
 
@@ -74,21 +73,3 @@ def test_real_lists_lose_no_row(platform, rows):
     found, problems = accounts.load_accounts(ROOT / "config", platform)
     assert len(found) + len(problems) == rows
     assert not [p for p in problems if "tushunarsiz" in p]
-
-
-def test_facebook_public_page():
-    status, metrics, _ = parse_public_page(
-        "https://www.facebook.com/uznbu",
-        "NBU, Tashkent. 9,726 likes · 45 talking about this · 30 were here.",
-        "NBU\n2026\n9.8K followers • 4 following\nPosts")
-    assert status == "ok"
-    assert metrics == {"followers": 9800, "following": 4, "page_likes": 9726,
-                       "talking_about": 45, "were_here": 30}
-
-
-def test_facebook_public_page_failures():
-    assert parse_public_page("https://www.facebook.com/login/?next=x", "", "")[0] == "login_required"
-    body = "This content isn't available right now\nWhen this happens..."
-    assert parse_public_page("https://www.facebook.com/x", "", body)[0] == "not_found"
-    status = parse_public_page("https://www.facebook.com/x", "", "You must log in to continue")[0]
-    assert status == "login_required"

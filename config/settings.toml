@@ -32,7 +32,3 @@ enabled = true
 api_version = "v26.0"
 request_interval = 1.0
 max_pages = 4
-# FB_ACCESS_TOKEN bo'lmasa, sahifaning hammaga ochiq ko'rinishidan (login qilmasdan)
-# obunachilar soni o'qiladi. O'chirish uchun false qiling.
-public_pages = true
-public_interval = 5.0

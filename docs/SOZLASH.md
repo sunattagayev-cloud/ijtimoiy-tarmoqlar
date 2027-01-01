@@ -41,11 +41,11 @@ Token muddati tugasa, kunlik yig'ish qizil bo'ladi va `data/runs.csv` da "Token 
 
 Hujjat: [Business Discovery](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/business-discovery).
 
-## 3. Facebook (ixtiyoriy)
+## 3. Facebook
 
-Kalitsiz holatda faqat obunachilar soni olinadi. Postlar, reaksiyalar, izohlar va ulashishlar uchun Meta ilovangizga **Page Public Content Access** ruxsatini berishi kerak. Buning uchun App Review va biznesni tasdiqlash (Business Verification) talab qilinadi, ya'ni yuridik shaxs hujjatlari kerak bo'ladi.
+Boshqa tashkilotlarning sahifalarini o'qish uchun Meta ilovangizga **Page Public Content Access** ruxsatini berishi kerak. Buning uchun App Review va biznesni tasdiqlash (Business Verification) talab qilinadi. Instagram uchun yaratilgan ilovadan foydalanish mumkin.
 
-Ruxsat berilgach, System User tokenini `FB_ACCESS_TOKEN` nomli secret'ga kiriting. Dastur o'zi Graph API usuliga o'tadi.
+Ruxsat berilgach, System User tokenini `FB_ACCESS_TOKEN` nomli secret'ga kiriting. Shundan keyin Facebook ham kunlik yig'ishga qo'shiladi.
 
 Hujjat: [Page Public Content Access](https://developers.facebook.com/docs/features-reference/page-public-content-access).
 

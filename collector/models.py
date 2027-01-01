@@ -10,12 +10,11 @@ OK = "ok"                # asosiy ko'rsatkichlar olindi
 PARTIAL = "partial"      # bir qismi olindi (masalan, obunachilar bor, postlar yopiq)
 NO_DATA = "no_data"      # hisob bor, lekin platforma ochiq statistika bermaydi
 NOT_FOUND = "not_found"  # havola ishlamaydi yoki hisob o'chirilgan
-LOGIN = "login_required"  # sahifa faqat tizimga kirganlarga ko'rinadi
 BLOCKED = "blocked"      # sayt so'rovni rad etdi
 ERROR = "error"          # texnik xato
 
 # Shu holatdagi hisoblar zaxira ishga tushirishda qayta so'ralmaydi.
-FINAL_STATUSES = {OK, PARTIAL, NO_DATA, NOT_FOUND, LOGIN}
+FINAL_STATUSES = {OK, PARTIAL, NO_DATA, NOT_FOUND}
 
 
 @dataclass(frozen=True)

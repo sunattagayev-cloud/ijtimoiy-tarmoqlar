@@ -9,7 +9,7 @@ Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligini **har 
 | Telegram | ochiq `t.me` sahifalari | obunachilar, rasm, video, fayl, havola soni | ko'rishlar, reaksiyalar (turi bilan), tur, matn, vaqt | kerak emas |
 | YouTube | rasmiy API | obunachilar, videolar, jami ko'rishlar | ko'rishlar, like, izoh, davomiylik | `YOUTUBE_API_KEY` |
 | Instagram | rasmiy Graph API | obunachilar, obunalar, postlar soni | like, izoh, ko'rishlar (Reels), tur, matn | `META_ACCESS_TOKEN`, `IG_USER_ID` |
-| Facebook | ochiq sahifa yoki Graph API | obunachilar, sahifa like'lari | faqat Graph API bilan: reaksiyalar, izoh, ulashish | `FB_ACCESS_TOKEN` (ixtiyoriy) |
+| Facebook | rasmiy Graph API | obunachilar, sahifa like'lari | reaksiyalar (turi bilan), izoh, ulashish | `FB_ACCESS_TOKEN` (Meta ruxsati kerak) |
 
 Kaliti kiritilmagan platforma xatosiz o'tkazib yuboriladi. Kalitlarni olish va kiritish: [docs/SOZLASH.md](docs/SOZLASH.md).
 
@@ -70,4 +70,4 @@ tests/              testlar
 - **Repo ochiq (public).** Yig'ilgan jadvallar va ro'yxatlarni hamma ko'radi. Kalit va tokenlarni hech qachon fayllarga yozmang, faqat GitHub Secrets'ga kiriting.
 - Bo'sh katak "noma'lum" degani, `0` emas. Masalan, kanal reaksiyalarni yoqmagan bo'lsa, like'lar bo'sh turadi.
 - Telegram ochiq sahifada katta sonlarni yaxlitlab ko'rsatadi (4.43K), izohlar sonini ko'rsatmaydi. Obunachilar soni aniq.
-- Meta qoidalari ruxsatsiz avtomatik yig'ishni cheklaydi. Shu sababli Instagram faqat rasmiy API orqali ishlaydi. Facebook'ning ochiq sahifa usuli login qilmaydi: ayrim sahifalarni Facebook faqat tizimga kirganlarga ko'rsatadi, ular `login_required` bo'lib qoladi. Bu usulni `config/settings.toml` dagi `public_pages = false` bilan o'chirish mumkin.
+- Instagram va Facebook faqat rasmiy API orqali ishlaydi. Instagram login so'raydi, Facebook esa taxminan 10 ta sahifadan keyin login talab qiladi, Meta qoidalari ham ruxsatsiz avtomatik yig'ishni cheklaydi.

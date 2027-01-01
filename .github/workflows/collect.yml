@@ -34,6 +34,9 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Navbatda kutgan ishga tushirish ham eng oxirgi ma'lumotlardan boshlasin.
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -78,6 +81,14 @@ jobs:
             sleep $((attempt * 5))
           done
           exit 1
+
+      - name: Saqlab bo'lmasa, ma'lumotni yo'qotmaslik uchun nusxa
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: saqlanmagan-data
+          path: data
+          retention-days: 90
 
       - name: Yakuniy holat
         if: steps.collect.outcome == 'failure'

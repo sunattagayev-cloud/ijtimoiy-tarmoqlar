@@ -32,11 +32,11 @@ POST_COLUMNS = ["post_id", "account_id", "published_at", "type", *POST_METRICS, 
                 "duration_sec", "is_forwarded", "url", "text", "first_seen", "updated_at"]
 POST_DAILY_COLUMNS = ["date", "post_id", *POST_METRICS]
 RUN_COLUMNS = ["run_id", "date", "platform", "started_at", "finished_at", "accounts", "ok",
-               "partial", "no_data", "not_found", "login_required", "blocked", "error", "posts",
+               "partial", "no_data", "not_found", "blocked", "error", "posts",
                "state", "message"]
 
 INTEGER_COLUMNS = {*DAILY_METRICS, *POST_METRICS, "duration_sec", "accounts", "ok", "partial",
-                   "no_data", "not_found", "login_required", "blocked", "error", "posts"}
+                   "no_data", "not_found", "blocked", "error", "posts"}
 
 
 def read_table(path: Path, columns: list[str]) -> pd.DataFrame:

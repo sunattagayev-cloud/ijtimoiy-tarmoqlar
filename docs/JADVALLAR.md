@@ -47,7 +47,6 @@ Bitta hisobni ikki tashkilot ko'rsatgan bo'lsa (masalan, `uzrailways_uz`), u bir
 | `partial` | faqat bir qismi olindi (masalan, kanal postlarni brauzerda ko'rsatmaydi) |
 | `no_data` | hisob bor, lekin ochiq statistikasi yo'q (bot, shaxsiy Instagram, Facebook guruhi) |
 | `not_found` | havola ishlamaydi: Excel ro'yxatini tekshiring |
-| `login_required` | sahifani faqat login qilganlar ko'radi (Facebook) |
 | `blocked` | sayt so'rovni rad etdi |
 | `error` | texnik xato |
 
@@ -80,7 +79,7 @@ Fayl nomi post **chop etilgan** oyga qarab: `posts/2027-01.csv`. Post chiqqanida
 | `view_rate_30d_pct` | o'rtacha ko'rish ÷ obunachilar × 100 |
 | `engagement_rate_30d_pct` | (o'rtacha like + o'rtacha izoh) ÷ obunachilar × 100 |
 
-Faollik foizini platformalar orasida to'g'ridan-to'g'ri solishtirmang: Telegram'da izohlar, Facebook'ning ochiq usulida postlar yo'q.
+Faollik foizini platformalar orasida to'g'ridan-to'g'ri solishtirmang: Telegram'da izohlar soni yo'q.
 
 ## Power BI va Excel
 

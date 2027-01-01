@@ -2,9 +2,16 @@ name: Kunlik yig'ish
 
 on:
   schedule:
-    # GitHub vaqti UTC. Toshkent = UTC+5.
-    - cron: "1 19 * * *"    # 00:01 asosiy yig'ish: tugagan (oldingi) kun hisobiga
-    - cron: "1 22 * * *"    # 03:01 zaxira: faqat olinmay qolgan hisoblar
+    # GitHub vaqti UTC. Toshkent = UTC+5. GitHub jadvalni kechiktirishi yoki o'tkazib yuborishi
+    # mumkin, shuning uchun urinishlar bir nechta. Ortiqchasi hech narsa qilmay tugaydi.
+    - cron: "43 17 * * *"   # 22:43, 00:01 gacha kutadi
+    - cron: "13 18 * * *"   # 23:13, 00:01 gacha kutadi
+    - cron: "43 18 * * *"   # 23:43, 00:01 gacha kutadi
+    - cron: "23 19 * * *"   # 00:23 zaxira: faqat olinmay qolgan hisoblar
+    - cron: "17 21 * * *"   # 02:17 zaxira
+    - cron: "37 23 * * *"   # 04:37 zaxira
+    - cron: "27 3 * * *"    # 08:27 zaxira
+    - cron: "37 6 * * *"    # 11:37 zaxira
   push:
     branches: [main]
     paths: ["config/**"]    # ro'yxat yoki sozlama o'zgarsa, yangi hisoblar darhol olinadi
@@ -23,19 +30,49 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: collect
-  cancel-in-progress: false
+  actions: write   # birinchi bosqichdan keyin Dashboard'ni yangilash uchun
 
 jobs:
-  collect:
+  plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 150
+    outputs:
+      run: ${{ steps.plan.outputs.run || 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'schedule'
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v7
+        if: github.event_name == 'schedule'
+        with:
+          python-version: "3.13"
+          cache: pip
+      - if: github.event_name == 'schedule'
+        run: pip install -r requirements.txt
+      - name: Yig'ish kerakmi, 00:01 gacha qancha bor
+        id: plan
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
+        run: .github/plan.sh
+
+  collect:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: collect
+      cancel-in-progress: false
     timeout-minutes: 330
     env:
       PLATFORMS: ${{ inputs.platforms }}
       LOOKBACK_DAYS: ${{ inputs.lookback_days }}
-      ONLY_MISSING: ${{ inputs.only_missing || github.event_name == 'push' || github.event.schedule == '1 22 * * *' }}
+      ONLY_MISSING: ${{ inputs.only_missing || github.event_name != 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -56,6 +93,11 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: .github/collect.sh telegram youtube
       - run: .github/save-data.sh
+      - name: Dashboard'ni hozirning o'zida yangilash
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dashboard.yml --ref "$GITHUB_REF_NAME"
 
       - name: Instagram va Facebook
         id: meta

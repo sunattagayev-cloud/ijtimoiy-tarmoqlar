@@ -26,6 +26,7 @@ class FakeResponse:
 @pytest.fixture
 def settings(tmp_path):
     raw = Settings.load(ROOT / "config" / "settings.toml").raw
+    raw["dashboard"] = {}
     for name in ("telegram", "youtube", "instagram", "facebook"):
         raw[name]["request_interval"] = 0
     return Settings(raw=raw, config_dir=tmp_path / "config", data_dir=tmp_path / "data",

@@ -42,6 +42,10 @@ Excel hisobot ham tayyorlanadi: **Actions** → oxirgi "Kunlik yig'ish" → **Ar
 
 **Tashkilot qo'shish yoki o'chirish.** `config/` papkasidagi tegishli Excel faylni (`telegram_urls.xlsx` va h.k.) o'zgartirib, repo'ga qayta yuklang. Ustunlar avvalgidek: `sector`, `name`, `urls`. Yangi hisoblar darhol yig'iladi. Ro'yxatdan olib tashlangan hisobning tarixi saqlanadi, `accounts.csv` da `active = no` bo'ladi.
 
+**Chiqarilgan havolalar.** Takror, ishlamaydigan yoki boshqa hisobga olib boradigan havolalar `config/chiqarilgan_havolalar.xlsx` da sababi bilan turadi. To'g'ri havolani topsangiz, qatorni tegishli ro'yxatga qo'shing.
+
+**Sohani dashboarddan yashirish.** `config/settings.toml` dagi `hidden_sectors`. Yashirilgan soha yig'ilaveradi, faqat ko'rsatilmaydi.
+
 **Hozir ishga tushirish.** Actions → "Kunlik yig'ish" → **Run workflow**. Odatda faqat oldingi kun uchun olinmagan hisoblar yig'iladi; hammasini qayta yig'ish uchun `only_missing` belgisini olib tashlang.
 
 **Kechikish.** GitHub jadvalni band paytlarda bir necha daqiqadan bir soatgacha kechiktirishi mumkin. Sana bundan o'zgarmaydi.

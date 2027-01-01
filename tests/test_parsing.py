@@ -63,13 +63,9 @@ def test_load_accounts_merges_shared_and_reports_bad_rows(tmp_path):
     assert len(problems) == 3
 
 
-@pytest.mark.parametrize("platform, rows", [
-    ("telegram", 181), ("instagram", 196), ("facebook", 151), ("youtube", 77)])
-def test_real_lists_lose_no_row(platform, rows):
-    """Ro'yxatdagi har bir qator hisobga aylangan yoki izohda ko'rsatilgan bo'lishi kerak."""
-    path = ROOT / "config" / f"{platform}_urls.xlsx"
-    if len(pd.read_excel(path)) != rows:
-        pytest.skip("ro'yxat o'zgargan")
+@pytest.mark.parametrize("platform", accounts.PLATFORMS)
+def test_real_lists_are_clean(platform):
+    """Ro'yxatdagi har bir qator alohida, tushunarli hisob bo'lishi kerak: takror va xato havola yo'q."""
+    rows = len(pd.read_excel(ROOT / "config" / f"{platform}_urls.xlsx"))
     found, problems = accounts.load_accounts(ROOT / "config", platform)
-    assert len(found) + len(problems) == rows
-    assert not [p for p in problems if "tushunarsiz" in p]
+    assert problems == [] and len(found) == rows

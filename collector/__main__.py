@@ -51,6 +51,8 @@ def _run_platform(name: str, settings: Settings, context: Context, day: date, ru
     if only_missing:
         done = storage.finished_accounts(settings, day)
         accounts = [a for a in accounts if a.account_id not in done]
+    # Chegara tugab qolsa, avval dashboardda ko'rinadigan sohalar olingan bo'lsin.
+    accounts.sort(key=lambda a: a.sector in settings.hidden_sectors)
     accounts = accounts[:limit] if limit else accounts
     print(f"[{name}] {len(accounts)} ta hisob yig'iladi")
 
@@ -117,7 +119,11 @@ def command_collect(args, settings: Settings) -> int:
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(path, "a", encoding="utf-8") as file:
             file.write(text)
-    return 1 if any(r["state"] in {"failed", "stopped"} for r in rows) else 0
+    broken = [r for r in rows if r["state"] in {"failed", "stopped"}]
+    if os.environ.get("GITHUB_ACTIONS"):
+        for row in broken:  # sababi GitHub sahifasining o'zida ko'rinsin
+            print(f"::error title={row['platform']}::{row['message']}")
+    return 1 if broken else 0
 
 
 def command_report(args, settings: Settings) -> int:

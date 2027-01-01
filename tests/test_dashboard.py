@@ -46,6 +46,12 @@ def test_data_keeps_unknown_apart_from_zero_and_shares_accounts(filled):
     assert data["meta"]["base"] == "2026-12-30" and data["posts"]["t"] == [18 * 60 + 5]
 
 
+def test_hidden_sector_is_collected_but_not_shown(filled):
+    filled.raw["dashboard"] = {"hidden_sectors": ["BANKS"]}
+    data = collect_data(filled, DAY, NOW)
+    assert data["orgs"] == [] and data["posts"]["a"] == [] and data["meta"]["sectors"] == []
+
+
 def test_page_is_self_contained_and_post_text_cannot_break_out(filled):
     html = build_dashboard(filled, DAY, NOW).read_text(encoding="utf-8")
     assert "<script>alert(1)" not in html

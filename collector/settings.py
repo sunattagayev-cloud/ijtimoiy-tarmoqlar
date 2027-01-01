@@ -37,6 +37,11 @@ class Settings:
     def text_limit(self) -> int:
         return int(self.raw["umumiy"]["text_limit"])
 
+    @property
+    def hidden_sectors(self) -> set[str]:
+        """Yig'iladi, lekin dashboardda ko'rsatilmaydi."""
+        return set(self.raw.get("dashboard", {}).get("hidden_sectors", []))
+
     def now(self) -> datetime:
         return datetime.now(self.timezone).replace(microsecond=0)
 

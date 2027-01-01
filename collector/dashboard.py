@@ -113,7 +113,8 @@ def _last_runs(settings: Settings) -> list[dict]:
 
 def collect_data(settings: Settings, day: date, generated: datetime) -> dict:
     accounts = read_table(settings.data_dir / "accounts.csv", ACCOUNT_COLUMNS)
-    accounts = accounts[accounts["active"] == "yes"].reset_index(drop=True)
+    shown = (accounts["active"] == "yes") & ~accounts["sector"].isin(settings.hidden_sectors)
+    accounts = accounts[shown].reset_index(drop=True)
     index = {account: i for i, account in enumerate(accounts["account_id"])}
     sectors = [s for s in SECTORS if s in set(accounts["sector"])]
     sectors += sorted(set(accounts["sector"]) - set(sectors))

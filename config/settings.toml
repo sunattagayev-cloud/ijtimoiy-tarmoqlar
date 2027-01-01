@@ -7,6 +7,11 @@ lookback_days = 30
 # Post matnining saqlanadigan uzunligi (belgi).
 text_limit = 1000
 
+[dashboard]
+# Shu sohalar yig'ilaveradi, lekin dashboardda ko'rinmaydi. Qaytarish uchun ro'yxatdan o'chiring:
+# hidden_sectors = []
+hidden_sectors = ["AJ va MCHJ"]
+
 [telegram]
 enabled = true
 request_interval = 0.35   # so'rovlar orasidagi eng kam vaqt, soniya

@@ -609,7 +609,7 @@ const field = (() => {
 const postTitle = (i) => { const k = topText.get(i); return (k !== undefined && D.top.x[k]) || `${TYPE_NAMES[D.meta.types[X.k[i]]]}, matnsiz`; };
 const postUrl = (i) => { const k = topText.get(i); return k === undefined ? null : safeUrl(D.top.u[k]); };
 const orgOfPost = (i) => D.orgs[orgsOfAccount[X.a[i]][0]];
-const unusual = (posts) => posts.filter((i) => X.v[i] >= 1000 && topText.has(i) && (viewIndex(i) || 0) >= 3).sort((a, b) => viewIndex(b) - viewIndex(a));
+const unusual = (posts) => posts.filter((i) => X.v[i] >= 1000 && typicalViews[X.a[i]] >= 100 && topText.has(i) && (viewIndex(i) || 0) >= 3).sort((a, b) => viewIndex(b) - viewIndex(a));
 const orgLink = (org) => h("button", { class: "link", type: "button", onclick: () => openProfile(org.i) }, org.n);
 
 /* Bir hisobning kattaligi natijani buzmasligi uchun har post o'z hisobining odatdagi postiga solishtiriladi. */

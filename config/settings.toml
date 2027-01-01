@@ -1,0 +1,38 @@
+# Dastur sozlamalari. Kalit va tokenlar BU YERGA YOZILMAYDI: ular GitHub Secrets'da turadi.
+
+[umumiy]
+timezone = "Asia/Tashkent"
+# Har kuni shu kundan yangi postlar qayta o'qiladi (ko'rishlar va like'lar yangilanadi).
+lookback_days = 30
+# Yarim tundan keyin shu soatgacha boshlangan yig'ish oldingi kun sanasi bilan yoziladi
+# (GitHub jadvali kechiksa, kun "tushib qolmasligi" uchun).
+day_cutoff_hour = 4
+# Post matnining saqlanadigan uzunligi (belgi).
+text_limit = 1000
+
+[telegram]
+enabled = true
+request_interval = 0.35   # so'rovlar orasidagi eng kam vaqt, soniya
+workers = 4
+max_pages = 60            # bitta kanal uchun ko'pi bilan necha sahifa (1 sahifa = 20 tagacha post)
+
+[youtube]
+enabled = true
+request_interval = 0.1
+max_pages = 10            # 1 sahifa = 50 tagacha video
+
+[instagram]
+enabled = true
+request_interval = 2.0
+max_pages = 6             # 1 sahifa = 50 tagacha post
+api_version = "v26.0"
+
+[facebook]
+enabled = true
+api_version = "v26.0"
+request_interval = 1.0
+max_pages = 4
+# FB_ACCESS_TOKEN bo'lmasa, sahifaning hammaga ochiq ko'rinishidan (login qilmasdan)
+# obunachilar soni o'qiladi. O'chirish uchun false qiling.
+public_pages = true
+public_interval = 5.0

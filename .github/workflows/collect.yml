@@ -1,0 +1,86 @@
+name: Kunlik yig'ish
+
+on:
+  schedule:
+    # GitHub vaqti UTC. Toshkent = UTC+5.
+    - cron: "37 16 * * *"   # 21:37 asosiy yig'ish
+    - cron: "17 18 * * *"   # 23:17 zaxira: faqat olinmay qolgan hisoblar
+  push:
+    branches: [main]
+    paths: ["config/**"]    # ro'yxat yoki sozlama o'zgarsa, yangi hisoblar darhol olinadi
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Platformalar, vergul bilan (bo'sh = hammasi)"
+        default: ""
+      lookback_days:
+        description: "Necha kunlik postlar (bo'sh = sozlamadagi 30)"
+        default: ""
+      only_missing:
+        description: "Faqat bugun olinmagan hisoblar"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Ma'lumot yig'ish
+        id: collect
+        continue-on-error: true   # avval yig'ilgani saqlansin, xato oxirida ko'rsatiladi
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
+          PLATFORMS: ${{ inputs.platforms }}
+          LOOKBACK_DAYS: ${{ inputs.lookback_days }}
+          ONLY_MISSING: ${{ inputs.only_missing || github.event_name == 'push' || github.event.schedule == '17 18 * * *' }}
+        run: |
+          args=(--platforms "$PLATFORMS")
+          if [ -n "$LOOKBACK_DAYS" ]; then args+=(--lookback-days "$LOOKBACK_DAYS"); fi
+          if [ "$ONLY_MISSING" = "true" ]; then args+=(--only-missing); fi
+          python -m collector collect "${args[@]}"
+
+      - name: Excel hisobot
+        run: python -m collector report
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: excel-hisobot
+          path: output/*.xlsx
+          retention-days: 90
+
+      - name: Repo'ga saqlash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "O'zgarish yo'q"; exit 0; fi
+          git commit -m "data: $(TZ=Asia/Tashkent date '+%Y-%m-%d %H:%M')"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      - name: Yakuniy holat
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::Ba'zi platformalardan ma'lumot olinmadi. Sababi: yuqoridagi jadvalda va data/runs.csv da."
+          exit 1

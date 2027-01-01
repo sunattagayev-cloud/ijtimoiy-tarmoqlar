@@ -23,7 +23,8 @@ max_pages = 10            # 1 sahifa = 50 tagacha video
 
 [instagram]
 enabled = true
-request_interval = 2.0
+# Meta chegarasi: soatiga 200 ta so'rov. 20 soniya = soatiga 180 ta, hamma hisob 1 soatdan sal ko'proqda olinadi.
+request_interval = 20.0
 max_pages = 6             # 1 sahifa = 50 tagacha post
 api_version = "v26.0"
 

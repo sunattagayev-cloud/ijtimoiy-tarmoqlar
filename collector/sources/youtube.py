@@ -98,11 +98,12 @@ def _videos(api: _Api, ids: list[str], text_limit: int) -> list[Post]:
 def _collect_one(account: Account, api: _Api, context) -> Result:
     selector = ({"forHandle": account.handle} if account.handle.startswith("@")
                 else {"id": account.handle})
-    answer = api.call("channels", part="statistics,contentDetails", **selector)
+    answer = api.call("channels", part="snippet,statistics,contentDetails", **selector)
     items = (answer or {}).get("items") or []
     if not items:
         return Result(account, NOT_FOUND, SOURCE, message="API bunday kanalni topmadi")
     stats = items[0]["statistics"]
+    title = clean_text(items[0].get("snippet", {}).get("title"))
     hidden = stats.get("hiddenSubscriberCount", False)
     metrics = {
         "followers": None if hidden else _int(stats.get("subscriberCount")),
@@ -118,9 +119,10 @@ def _collect_one(account: Account, api: _Api, context) -> Result:
     except PlatformStop:
         raise
     except Exception as error:
-        return Result(account, PARTIAL, SOURCE, metrics, kind="channel", message=redact(error))
+        return Result(account, PARTIAL, SOURCE, metrics, kind="channel", message=redact(error),
+                      title=title)
     return Result(account, OK, SOURCE, metrics, posts, "channel",
-                  "Obunachilar soni yashirilgan" if hidden else "")
+                  "Obunachilar soni yashirilgan" if hidden else "", title)
 
 
 def collect(accounts: list[Account], context) -> Iterator[Result]:

@@ -77,9 +77,12 @@ def test_telegram_without_reactions_keeps_likes_unknown(account, context, fake_g
 @pytest.mark.parametrize("html, status, kind", [
     ('<div class="tgme_page_description">If you have Telegram, you can contact</div>',
      "not_found", ""),
+    ('<div class="tgme_page_description">If you have Telegram, you can view posts</div>'
+     '<a href="/s/mpay_uz">Preview channel</a>', "no_data", "channel"),
     ('<div class="tgme_page_title">Bot</div><div class="tgme_page_extra">@x_bot</div>'
      '<div class="tgme_page_action">Start Bot</div>', "no_data", "bot"),
-    ('<div class="tgme_page_title">Bot</div><div class="tgme_page_extra">1 234 monthly users</div>'
+    ('<div class="tgme_page_title">Bot</div><div class="tgme_page_extra">@x1_bot</div>'
+     '<div class="tgme_page_extra">67 469 monthly users</div>'
      '<div class="tgme_page_action">Start Bot</div>', "ok", "bot"),
     ('<div class="tgme_page_title">G</div><div class="tgme_page_extra">1 234 members, 56 online</div>',
      "ok", "group"),
@@ -88,6 +91,26 @@ def test_telegram_other_kinds(account, context, fake_get, html, status, kind):
     fake_get(lambda url, params: FakeResponse(html, url))
     [result] = telegram.collect([account("telegram", "x_bot")], context)
     assert (result.status, result.kind) == (status, kind)
+
+
+def test_telegram_landing_numbers():
+    page = '<div class="tgme_page_title">T</div><div class="tgme_page_extra">{}</div>'
+    bot = telegram.parse_landing(page.format('@x1_bot</div><div class="tgme_page_extra">67 469 monthly users'))
+    assert (bot["kind"], bot["monthly_users"]) == ("bot", 67469)
+    assert telegram.parse_landing(page.format("no members"))["followers"] == 0
+    assert telegram.parse_landing(page.format("1 234 members, 56 online"))["followers"] == 1234
+    assert telegram.parse_landing(page.format("1 subscriber"))["followers"] == 1
+
+
+def test_telegram_app_only_post_and_empty_counters(account, context, fake_get):
+    page = ('<div class="tgme_channel_info_counter"><span class="counter_value">3</span>'
+            '<span class="counter_type">subscribers</span></div>'
+            + message("kanal/7", "2026-12-28T05:41:00+00:00",
+                      body="<div>Please open Telegram to view this post</div>"))
+    fake_get(lambda url, params: FakeResponse(page if "/s/" in url else LANDING, url))
+    [result] = telegram.collect([account("telegram", "kanal")], context)
+    assert result.posts[0].type == "app_only" and result.posts[0].views == 1200
+    assert result.metrics["photos"] == 0 and result.title == "Uzum Bank"
 
 
 def test_telegram_closed_preview_is_partial(account, context, fake_get):

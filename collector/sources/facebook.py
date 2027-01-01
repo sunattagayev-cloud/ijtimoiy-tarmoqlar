@@ -3,7 +3,9 @@
 1. FB_ACCESS_TOKEN bo'lsa: rasmiy Graph API (ilovada "Page Public Content Access" ruxsati kerak).
    Obunachilar, postlar, reaksiyalar, izohlar va ulashishlar olinadi.
 2. Token bo'lmasa: sahifaning login qilmagan odamga ko'rinadigan qismidan obunachilar soni.
-   Dastur hisobga kirmaydi va o'zini yashirmaydi. Facebook ketma-ket rad etsa, to'xtaydi.
+   Dastur hisobga kirmaydi va o'zini yashirmaydi. Ayrim sahifalarni Facebook faqat login
+   qilganlarga ko'rsatadi: ular "login_required" bo'ladi va shu kuni qayta so'ralmaydi.
+   Ketma-ket ko'p sahifa login so'rasa, yig'ish to'xtaydi.
 """
 
 from __future__ import annotations
@@ -14,13 +16,13 @@ import time
 from datetime import datetime
 from typing import Iterator
 
-from ..models import (BLOCKED, ERROR, NO_DATA, NOT_FOUND, OK, Account, PlatformStop, Post, Result)
+from ..models import (ERROR, LOGIN, NO_DATA, NOT_FOUND, OK, Account, PlatformStop, Post, Result)
 from ..textutil import clean_text, parse_count, redact
 from .graph import GraphApi, GraphError
 
 GRAPH_SOURCE = "facebook_graph_api"
 PUBLIC_SOURCE = "facebook_public_page"
-MAX_CONSECUTIVE_BLOCKS = 5
+MAX_CONSECUTIVE_LOGINS = 20
 
 PAGE_FIELDS = "id,name,fan_count,followers_count,talking_about_count,were_here_count"
 REACTIONS = ("LIKE", "LOVE", "HAHA", "WOW", "SAD", "ANGRY", "CARE")
@@ -82,7 +84,8 @@ def _graph_one(account: Account, api: GraphApi, context) -> Result:
         if "next" not in paging:
             break
         params["after"] = paging["cursors"]["after"]
-    return Result(account, OK, GRAPH_SOURCE, metrics, posts, "page")
+    return Result(account, OK, GRAPH_SOURCE, metrics, posts, "page",
+                  title=clean_text(page.get("name")))
 
 
 def _collect_graph(accounts: list[Account], context) -> Iterator[Result]:
@@ -103,10 +106,10 @@ def _collect_graph(accounts: list[Account], context) -> Iterator[Result]:
 
 # --- 2-usul: ochiq sahifa ----------------------------------------------------------------
 
-def parse_public_page(url: str, title: str, description: str, body: str) -> tuple[str, dict, str]:
+def parse_public_page(url: str, description: str, body: str) -> tuple[str, dict, str]:
     """Brauzerda ochilgan sahifadan (holat, ko'rsatkichlar, izoh)."""
     if re.search(r"/(login|checkpoint)\b", url):
-        return BLOCKED, {}, "Facebook login so'radi"
+        return LOGIN, {}, "Facebook bu sahifani login qilmaganlarga ko'rsatmaydi"
 
     def find(pattern: str, *texts: str) -> int | None:
         for text in texts:
@@ -127,7 +130,7 @@ def parse_public_page(url: str, title: str, description: str, body: str) -> tupl
     if re.search(r"(content|page) isn.t available", body, flags=re.IGNORECASE):
         return NOT_FOUND, {}, "Sahifa mavjud emas yoki yopiq"
     if re.search(r"log in to|you must log in", body, flags=re.IGNORECASE) and len(body) < 1500:
-        return BLOCKED, {}, "Facebook login so'radi"
+        return LOGIN, {}, "Facebook bu sahifani login qilmaganlarga ko'rsatmaydi"
     return NO_DATA, {}, "Sahifada obunachilar soni ko'rinmadi"
 
 
@@ -154,7 +157,7 @@ def _read_page(driver, url: str) -> tuple[str, dict, str]:
         metas = driver.find_elements(By.CSS_SELECTOR, 'meta[name="description"]')
         description = (metas[0].get_attribute("content") or "") if metas else ""
         body = driver.execute_script("return document.body ? document.body.innerText : ''")
-        outcome = parse_public_page(driver.current_url, driver.title, description, body)
+        outcome = parse_public_page(driver.current_url, description, body)
         if outcome[0] != NO_DATA:
             break
     return outcome
@@ -163,7 +166,7 @@ def _read_page(driver, url: str) -> tuple[str, dict, str]:
 def _collect_public(accounts: list[Account], context) -> Iterator[Result]:
     interval = float(context.settings.platform("facebook")["public_interval"])
     driver = _browser()
-    blocked = 0
+    logins = 0
     try:
         for account in accounts:
             if account.kind == "group":
@@ -174,10 +177,12 @@ def _collect_public(accounts: list[Account], context) -> Iterator[Result]:
                 status, metrics, message = _read_page(driver, account.url)
             except Exception as error:
                 status, metrics, message = ERROR, {}, redact(str(error).splitlines()[0])
-            yield Result(account, status, PUBLIC_SOURCE, metrics, kind="page", message=message)
-            blocked = blocked + 1 if status == BLOCKED else 0
-            if blocked >= MAX_CONSECUTIVE_BLOCKS:
-                raise PlatformStop(f"Facebook ketma-ket {blocked} marta login so'radi, to'xtatildi")
+            title = driver.title.split("|")[0].strip() if status == OK else ""
+            yield Result(account, status, PUBLIC_SOURCE, metrics, kind="page", message=message,
+                         title=clean_text(title))
+            logins = logins + 1 if status == LOGIN else 0
+            if logins >= MAX_CONSECUTIVE_LOGINS:
+                raise PlatformStop(f"Facebook ketma-ket {logins} ta sahifada login so'radi, to'xtatildi")
             time.sleep(interval)
     finally:
         driver.quit()

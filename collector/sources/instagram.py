@@ -44,14 +44,15 @@ def _collect_one(account: Account, api: GraphApi, user_id: str, context) -> Resu
     options = context.settings.platform("instagram")
     metrics: dict[str, int | None] = {}
     posts: list[Post] = []
-    cursor = ""
+    cursor = title = ""
     for page in range(int(options["max_pages"])):
         after = f".after({cursor})" if cursor else ""
-        profile = "followers_count,follows_count,media_count," if page == 0 else ""
+        profile = "name,followers_count,follows_count,media_count," if page == 0 else ""
         fields = (f"business_discovery.username({account.handle})"
                   f"{{{profile}media.limit(50){after}{{{MEDIA_FIELDS}}}}}")
         data = api.call(user_id, fields=fields)["business_discovery"]
         if page == 0:
+            title = clean_text(data.get("name"))
             metrics = {
                 "followers": data.get("followers_count"),
                 "following": data.get("follows_count"),
@@ -63,7 +64,7 @@ def _collect_one(account: Account, api: GraphApi, user_id: str, context) -> Resu
         cursor = media.get("paging", {}).get("cursors", {}).get("after", "")
         if not cursor or not batch or min(p.published_at for p in batch) < context.since:
             break
-    return Result(account, OK, SOURCE, metrics, posts, "profile")
+    return Result(account, OK, SOURCE, metrics, posts, "profile", title=title)
 
 
 def collect(accounts: list[Account], context) -> Iterator[Result]:

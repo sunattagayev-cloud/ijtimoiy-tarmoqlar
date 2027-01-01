@@ -78,7 +78,7 @@ def test_real_lists_lose_no_row(platform, rows):
 
 def test_facebook_public_page():
     status, metrics, _ = parse_public_page(
-        "https://www.facebook.com/uznbu", "NBU | Tashkent | Facebook",
+        "https://www.facebook.com/uznbu",
         "NBU, Tashkent. 9,726 likes · 45 talking about this · 30 were here.",
         "NBU\n2026\n9.8K followers • 4 following\nPosts")
     assert status == "ok"
@@ -87,7 +87,8 @@ def test_facebook_public_page():
 
 
 def test_facebook_public_page_failures():
-    assert parse_public_page("https://www.facebook.com/login/?next=x", "", "", "")[0] == "blocked"
+    assert parse_public_page("https://www.facebook.com/login/?next=x", "", "")[0] == "login_required"
     body = "This content isn't available right now\nWhen this happens..."
-    assert parse_public_page("https://www.facebook.com/x", "", "", body)[0] == "not_found"
-    assert parse_public_page("https://www.facebook.com/x", "", "", "You must log in to continue")[0] == "blocked"
+    assert parse_public_page("https://www.facebook.com/x", "", body)[0] == "not_found"
+    status = parse_public_page("https://www.facebook.com/x", "", "You must log in to continue")[0]
+    assert status == "login_required"

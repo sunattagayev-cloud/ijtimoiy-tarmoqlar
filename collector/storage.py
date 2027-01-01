@@ -22,7 +22,7 @@ from .settings import Settings
 ENCODING = "utf-8-sig"  # Excel o'zbekcha va ruscha harflarni to'g'ri ochishi uchun
 
 ACCOUNT_COLUMNS = ["account_id", "platform", "sector", "org_name", "also_used_by", "handle", "url",
-                   "kind", "active", "first_seen"]
+                   "title", "kind", "active", "first_seen"]
 DAILY_METRICS = ["followers", "following", "posts_total", "views_total", "photos", "videos",
                  "files", "links", "monthly_users", "page_likes", "talking_about", "were_here"]
 DAILY_COLUMNS = ["date", "account_id", "status", *DAILY_METRICS, "source", "collected_at",
@@ -32,10 +32,11 @@ POST_COLUMNS = ["post_id", "account_id", "published_at", "type", *POST_METRICS, 
                 "duration_sec", "is_forwarded", "url", "text", "first_seen", "updated_at"]
 POST_DAILY_COLUMNS = ["date", "post_id", *POST_METRICS]
 RUN_COLUMNS = ["run_id", "date", "platform", "started_at", "finished_at", "accounts", "ok",
-               "partial", "no_data", "not_found", "blocked", "error", "posts", "state", "message"]
+               "partial", "no_data", "not_found", "login_required", "blocked", "error", "posts",
+               "state", "message"]
 
 INTEGER_COLUMNS = {*DAILY_METRICS, *POST_METRICS, "duration_sec", "accounts", "ok", "partial",
-                   "no_data", "not_found", "blocked", "error", "posts"}
+                   "no_data", "not_found", "login_required", "blocked", "error", "posts"}
 
 
 def read_table(path: Path, columns: list[str]) -> pd.DataFrame:
@@ -123,6 +124,7 @@ def save_accounts(settings: Settings, platform: str, accounts: list[Account], da
         table[account.account_id] = {
             **account.__dict__,
             "kind": old.get("kind") or account.kind,
+            "title": old.get("title", ""),
             "active": "yes",
             "first_seen": old.get("first_seen") or day.isoformat(),
         }
@@ -130,11 +132,13 @@ def save_accounts(settings: Settings, platform: str, accounts: list[Account], da
     write_table(frame.sort_values(["platform", "sector", "org_name"]), path, ACCOUNT_COLUMNS)
 
 
-def _save_kinds(settings: Settings, results: list[Result]) -> None:
-    kinds = {r.account.account_id: r.kind for r in results if r.kind}
+def _save_profiles(settings: Settings, results: list[Result]) -> None:
+    """Platformaning o'zidan aniqlangan hisob turi va nomi."""
     path = settings.data_dir / "accounts.csv"
     frame = read_table(path, ACCOUNT_COLUMNS)
-    frame["kind"] = [kinds.get(a, k) for a, k in zip(frame["account_id"], frame["kind"])]
+    for column in ("kind", "title"):
+        known = {r.account.account_id: getattr(r, column) for r in results if getattr(r, column)}
+        frame[column] = [known.get(a, old) for a, old in zip(frame["account_id"], frame[column])]
     write_table(frame, path, ACCOUNT_COLUMNS)
 
 
@@ -170,7 +174,7 @@ def save_results(settings: Settings, day: date, moment: datetime, results: list[
                 _keep_known, ["published_at", "post_id"])
     _upsert(post_daily_path(settings, day), POST_DAILY_COLUMNS, ["date", "post_id"], snapshots,
             _keep_known, ["post_id"])
-    _save_kinds(settings, results)
+    _save_profiles(settings, results)
 
 
 def append_runs(settings: Settings, rows: list[dict]) -> None:

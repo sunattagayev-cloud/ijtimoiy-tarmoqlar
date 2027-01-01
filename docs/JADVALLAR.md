@@ -20,6 +20,7 @@ Bitta hisobni ikki tashkilot ko'rsatgan bo'lsa (masalan, `uzrailways_uz`), u bir
 | `platform` | telegram, youtube, instagram, facebook |
 | `sector`, `org_name` | Excel ro'yxatidan |
 | `also_used_by` | shu hisobni ko'rsatgan boshqa tashkilotlar |
+| `title` | hisobning platformadagi nomi: ro'yxatdagi tashkilot bilan solishtirish uchun |
 | `kind` | channel, bot, group, user, page, profile |
 | `active` | hozirgi ro'yxatda bormi: yes / no |
 | `first_seen` | birinchi yig'ilgan kun |
@@ -46,7 +47,8 @@ Bitta hisobni ikki tashkilot ko'rsatgan bo'lsa (masalan, `uzrailways_uz`), u bir
 | `partial` | faqat bir qismi olindi (masalan, kanal postlarni brauzerda ko'rsatmaydi) |
 | `no_data` | hisob bor, lekin ochiq statistikasi yo'q (bot, shaxsiy Instagram, Facebook guruhi) |
 | `not_found` | havola ishlamaydi: Excel ro'yxatini tekshiring |
-| `blocked` | sayt login so'radi yoki rad etdi |
+| `login_required` | sahifani faqat login qilganlar ko'radi (Facebook) |
+| `blocked` | sayt so'rovni rad etdi |
 | `error` | texnik xato |
 
 ## posts
@@ -55,7 +57,7 @@ Bitta hisobni ikki tashkilot ko'rsatgan bo'lsa (masalan, `uzrailways_uz`), u bir
 |---|---|
 | `post_id` | kalit |
 | `account_id`, `published_at`, `url`, `text` | post haqida (matn 1000 belgigacha; YouTube'da video nomi) |
-| `type` | text, photo, video, album, reel, live, poll, document, audio, video_note, link, other |
+| `type` | text, photo, video, album, reel, live, poll, document, audio, video_note, link, app_only (mazmuni faqat Telegram ilovasida ochiladi), other |
 | `views`, `likes`, `comments`, `shares` | oxirgi yig'ilgan qiymat. Telegram'da `likes` = hamma reaksiyalar yig'indisi |
 | `reactions` | reaksiyalar turi bo'yicha, JSON: `{"👍": 57, "❤": 26}` |
 | `duration_sec` | video yoki audio davomiyligi |

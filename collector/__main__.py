@@ -79,11 +79,12 @@ def _run_platform(name: str, settings: Settings, context: Context, day: date, ru
 
 def _summary(rows: list[dict], problems: list[str], day: date) -> str:
     lines = [f"## {day.isoformat()} yig'ish natijasi", "",
-             "| Platforma | Holat | Hisob | ok | qisman | statistikasiz | topilmadi | blok | xato "
-             "| Post | Izoh |", "|---|---|--:|--:|--:|--:|--:|--:|--:|--:|---|"]
+             "| Platforma | Holat | Hisob | ok | qisman | statistikasiz | topilmadi | login so'radi "
+             "| blok | xato | Post | Izoh |", "|---|---|" + "--:|" * 9 + "---|"]
     for row in rows:
         cells = [row["platform"], row["state"], *(row.get(k, 0) for k in (
-            "accounts", "ok", "partial", "no_data", "not_found", "blocked", "error", "posts")),
+            "accounts", "ok", "partial", "no_data", "not_found", "login_required", "blocked",
+            "error", "posts")),
             row.get("message", "")]
         lines.append("| " + " | ".join(str(c) for c in cells) + " |")
     if problems:

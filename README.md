@@ -38,7 +38,7 @@ Excel hisobot ham tayyorlanadi: **Actions** → oxirgi "Kunlik yig'ish" → **Ar
 
 **Vaqtni o'zgartirish.** `.github/workflows/collect.yml` dagi `cron` qatori. Vaqt UTC'da yoziladi: Toshkent vaqtidan 5 soat ayiring. Ikkinchi `cron` o'zgarsa, fayl ichidagi `github.event.schedule` qiymatini ham almashtiring.
 
-**Xato bo'lsa.** Platformaning 30 foizdan ko'p hisobi olinmasa, ishga tushirish qizil belgilanadi va GitHub sizga xat yuboradi. Sababi `data/runs.csv` da yoziladi.
+**Xato bo'lsa.** Platforma to'xtab qolsa yoki hisoblarining 30 foizdan ko'pi texnik xato bersa, ishga tushirish qizil belgilanadi va GitHub sizga xat yuboradi. Sababi `data/runs.csv` da yoziladi.
 
 ## Kompyuterda ishga tushirish
 
@@ -70,4 +70,4 @@ tests/              testlar
 - **Repo ochiq (public).** Yig'ilgan jadvallar va ro'yxatlarni hamma ko'radi. Kalit va tokenlarni hech qachon fayllarga yozmang, faqat GitHub Secrets'ga kiriting.
 - Bo'sh katak "noma'lum" degani, `0` emas. Masalan, kanal reaksiyalarni yoqmagan bo'lsa, like'lar bo'sh turadi.
 - Telegram ochiq sahifada katta sonlarni yaxlitlab ko'rsatadi (4.43K), izohlar sonini ko'rsatmaydi. Obunachilar soni aniq.
-- Meta qoidalari ruxsatsiz avtomatik yig'ishni cheklaydi. Shu sababli Instagram faqat rasmiy API orqali ishlaydi. Facebook'ning ochiq sahifa usuli login qilmaydi va rad javobida to'xtaydi; uni `config/settings.toml` dagi `public_pages = false` bilan o'chirish mumkin.
+- Meta qoidalari ruxsatsiz avtomatik yig'ishni cheklaydi. Shu sababli Instagram faqat rasmiy API orqali ishlaydi. Facebook'ning ochiq sahifa usuli login qilmaydi: ayrim sahifalarni Facebook faqat tizimga kirganlarga ko'rsatadi, ular `login_required` bo'lib qoladi. Bu usulni `config/settings.toml` dagi `public_pages = false` bilan o'chirish mumkin.

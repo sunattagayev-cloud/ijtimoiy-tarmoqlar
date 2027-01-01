@@ -10,11 +10,12 @@ OK = "ok"                # asosiy ko'rsatkichlar olindi
 PARTIAL = "partial"      # bir qismi olindi (masalan, obunachilar bor, postlar yopiq)
 NO_DATA = "no_data"      # hisob bor, lekin platforma ochiq statistika bermaydi
 NOT_FOUND = "not_found"  # havola ishlamaydi yoki hisob o'chirilgan
-BLOCKED = "blocked"      # sayt login so'radi yoki so'rovni rad etdi
+LOGIN = "login_required"  # sahifa faqat tizimga kirganlarga ko'rinadi
+BLOCKED = "blocked"      # sayt so'rovni rad etdi
 ERROR = "error"          # texnik xato
 
 # Shu holatdagi hisoblar zaxira ishga tushirishda qayta so'ralmaydi.
-FINAL_STATUSES = {OK, PARTIAL, NO_DATA, NOT_FOUND}
+FINAL_STATUSES = {OK, PARTIAL, NO_DATA, NOT_FOUND, LOGIN}
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,7 @@ class Result:
     posts: list[Post] = field(default_factory=list)
     kind: str = ""
     message: str = ""
+    title: str = ""                          # hisobning platformadagi nomi
 
 
 class PlatformStop(Exception):

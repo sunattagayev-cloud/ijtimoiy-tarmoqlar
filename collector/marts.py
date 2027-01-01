@@ -12,8 +12,8 @@ from .storage import (ACCOUNT_COLUMNS, DAILY_COLUMNS, POST_COLUMNS, load_months,
 
 GROWTH_DAYS = (1, 7, 30)
 MART_COLUMNS = [
-    "account_id", "platform", "sector", "org_name", "also_used_by", "handle", "url", "kind",
-    "date", "status", "followers", "followers_change_1d", "followers_change_7d",
+    "account_id", "platform", "sector", "org_name", "also_used_by", "handle", "url", "title",
+    "kind", "date", "status", "followers", "followers_change_1d", "followers_change_7d",
     "followers_change_30d", "posts_total", "views_total", "posts_7d", "posts_30d", "last_post_at",
     "avg_views_30d", "avg_likes_30d", "avg_comments_30d", "view_rate_30d_pct",
     "engagement_rate_30d_pct",
@@ -38,7 +38,7 @@ def build_latest(settings: Settings, day: date) -> pd.DataFrame:
     last_any = daily.sort_values("date").groupby("account_id").tail(1).set_index("account_id")
 
     mart = accounts[["account_id", "platform", "sector", "org_name", "also_used_by", "handle",
-                     "url", "kind"]].copy()
+                     "url", "title", "kind"]].copy()
     mart["status"] = last_any["status"].reindex(mart.index)
     mart["date"] = latest["date"].reindex(mart.index)
     for column in ("followers", "posts_total", "views_total"):

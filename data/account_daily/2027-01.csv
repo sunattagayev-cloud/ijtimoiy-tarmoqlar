@@ -1,20 +1,45 @@
 ﻿date,account_id,status,followers,following,posts_total,views_total,photos,videos,files,links,monthly_users,page_likes,talking_about,were_here,source,collected_at,message
-2027-01-01,facebook:100075841189946,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
-2027-01-01,facebook:100087147424977,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
+2027-01-01,facebook:100063673445137,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:100075841189946,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:100076148413074,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:100087147424977,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:100088380310059,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:600985158356570,no_data,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,"Bu sahifa emas, guruh havolasi"
+2027-01-01,facebook:61560266864411,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:61580514240984,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
 2027-01-01,facebook:agmkofficial,ok,4015,5,,,,,,,,,850,154,facebook_public_page,2027-01-01T06:08:22+05:00,
-2027-01-01,facebook:ammafosmaxam,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
+2027-01-01,facebook:ammafosmaxam,ok,209,0,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,
+2027-01-01,facebook:apay.uz,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
 2027-01-01,facebook:click.uz,ok,24225,1,,,,,,,,,33,46,facebook_public_page,2027-01-01T06:08:22+05:00,
-2027-01-01,facebook:hududgaztaminot,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
-2027-01-01,facebook:orgresuz,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
-2027-01-01,facebook:sochnaya.dolina.uz,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
+2027-01-01,facebook:elektrtarmoq,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:gidroproekt.uz,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:hududgaztaminot,ok,10174,2,,,,,,,,,113,18,facebook_public_page,2027-01-01T06:14:02+05:00,
+2027-01-01,facebook:hududiyelektrtarmoqlari,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:humocard,ok,3483,1,,,,,,,,,82,4,facebook_public_page,2027-01-01T06:14:02+05:00,
+2027-01-01,facebook:orgresuz,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:qodeinteractive,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:sharq.uz,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:shohrud,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:sochnaya.dolina.uz,ok,8732,22,,,,,,,,,1,,facebook_public_page,2027-01-01T06:14:02+05:00,
+2027-01-01,facebook:toshuyjoyliti,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
 2027-01-01,facebook:trest.12uz,ok,644,0,,,,,,,,,2,9,facebook_public_page,2027-01-01T06:08:22+05:00,
+2027-01-01,facebook:uzagroprombirja,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
 2027-01-01,facebook:uzairways.official,ok,68558,1,,,,,,,,,3791,,facebook_public_page,2027-01-01T06:08:22+05:00,
+2027-01-01,facebook:uzal.uz,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
 2027-01-01,facebook:uzautomotorsofficial,ok,14793,2,,,,,,,,,41,735,facebook_public_page,2027-01-01T06:08:22+05:00,
-2027-01-01,facebook:uzrailpass,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
+2027-01-01,facebook:uzbekcoal1,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:uzbekleasing,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:uzexofficial,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:uzkimyosanoat,ok,1241,1,,,,,,,,,159,34,facebook_public_page,2027-01-01T06:14:02+05:00,
+2027-01-01,facebook:uzogirsanoatloyiha,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:uzrailpass,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
 2027-01-01,facebook:uzrailway,ok,12805,12,,,,,,,,,41,1040,facebook_public_page,2027-01-01T06:08:22+05:00,
-2027-01-01,facebook:uzreport,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
+2027-01-01,facebook:uzreport,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
 2027-01-01,facebook:uzseofficial,ok,752,30,,,,,,,,,5,30,facebook_public_page,2027-01-01T06:08:22+05:00,
-2027-01-01,facebook:yolreftrans,blocked,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:08:22+05:00,Facebook login so'radi
+2027-01-01,facebook:uztelecom,ok,49454,0,,,,,,,,,298,248,facebook_public_page,2027-01-01T06:14:02+05:00,
+2027-01-01,facebook:uztmk,login_required,,,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,Facebook bu sahifani login qilmaganlarga ko'rsatmaydi
+2027-01-01,facebook:uzvtorcvetmet,ok,420,0,,,,,,,,,1,5,facebook_public_page,2027-01-01T06:14:02+05:00,
+2027-01-01,facebook:yolreftrans,ok,5,0,,,,,,,,,,,facebook_public_page,2027-01-01T06:14:02+05:00,
 2027-01-01,telegram:abbdavr_bankuz,ok,6577,,,,1970,534,1,1520,,,,,t.me,2027-01-01T06:03:35+05:00,
 2027-01-01,telegram:agat_credit,ok,627,,,,530,119,1,283,,,,,t.me,2027-01-01T06:03:35+05:00,
 2027-01-01,telegram:agrobankchannel,ok,54191,,,,1470,347,0,978,,,,,t.me,2027-01-01T06:03:35+05:00,

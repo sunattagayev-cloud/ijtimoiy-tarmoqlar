@@ -2,6 +2,16 @@
 
 Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligini **har kecha soat 00:01 da (Toshkent)** avtomatik yig'adi va shu repo'ning `data/` papkasiga yozadi. Har bir yig'ish tugagan, ya'ni oldingi kun sanasi bilan saqlanadi. Kompyuteringiz yoqilgan bo'lishi shart emas: dastur GitHub serverida ishlaydi. Soat 03:01 da zaxira yig'ish bo'ladi, u faqat olinmay qolgan hisoblarni qayta so'raydi.
 
+## Dashboard
+
+Har yig'ishdan keyin interaktiv dashboard yangilanadi: umumiy holat, tashkilotlar reytingi, kontent tahlili (eng yaxshi vaqt va format), taqqoslash, havolalar holati.
+
+- **Saytda ko'rish.** Bir marta yoqiladi: **Settings** → **Pages** → **Source: GitHub Actions**. Keyin **Actions** → "Dashboard" → **Run workflow**. Manzil: https://sunattagayev-cloud.github.io/ijtimoiy-tarmoqlar/ (sayt hammaga ochiq bo'ladi).
+- **Fayl sifatida.** **Actions** → oxirgi "Dashboard" → **Artifacts** → `dashboard`. Bitta HTML fayl, internetsiz ham ochiladi.
+- **Kompyuterda.** `python -m collector dashboard`, natija: `output/dashboard/index.html`.
+
+Filtrlar manzil qatorida saqlanadi, shuning uchun havolani nusxalab, boshqa odamga aynan o'sha ko'rinishni yuborsa bo'ladi.
+
 ## Nimalar yig'iladi
 
 | Platforma | Manba | Hisob bo'yicha | Har bir post bo'yicha | Kalit |
@@ -63,6 +73,8 @@ collector/          dastur
   storage.py        CSV jadvallar
   marts.py          dashboard jadvali
   report.py         Excel hisobot
+  dashboard.py      dashboard uchun ma'lumot tayyorlash
+dashboard/          dashboard sahifasi (HTML, CSS, JavaScript)
 data/               yig'ilgan ma'lumotlar (dastur o'zi yozadi)
 tests/              testlar
 ```

@@ -1,0 +1,67 @@
+name: Dashboard
+
+on:
+  workflow_run:                       # har yig'ishdan keyin yangilanadi
+    workflows: ["Kunlik yig'ish"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["dashboard/**", "collector/dashboard.py", ".github/workflows/dashboard.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dashboard
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m collector dashboard
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dashboard
+          path: output/dashboard/index.html
+          retention-days: 30
+
+      # Sayt Settings > Pages da yoqilmagan bo'lsa, bu qadam jim o'tkazib yuboriladi.
+      - name: GitHub Pages yoqilganmi
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          kind=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$kind" = "workflow" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else echo "Sayt yoqilmagan. Settings > Pages > Source: GitHub Actions" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - if: steps.pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: output/dashboard
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

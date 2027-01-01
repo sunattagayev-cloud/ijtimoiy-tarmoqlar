@@ -4,6 +4,7 @@ python -m collector collect                       hamma platforma
 python -m collector collect --platforms telegram  faqat bittasi
 python -m collector collect --only-missing        bugun olinmagan hisoblar
 python -m collector collect --lookback-days 365   eski postlarni ham yig'ish
+python -m collector plan                          hozir yig'ish kerakmi va qancha kutish kerak
 python -m collector report                        Excel hisobot
 python -m collector dashboard                     brauzerda ochiladigan dashboard
 python -m collector check                         ro'yxatlardagi xatolarni ko'rish
@@ -30,6 +31,11 @@ from .textutil import redact
 # Shu ulushdan ko'p hisob olinmasa, ishga tushirish "muvaffaqiyatsiz" deb belgilanadi
 # va GitHub egasiga xat yuboradi.
 MAX_FAILED_SHARE = 0.3
+
+# GitHub jadvali kechikishi yoki tushib qolishi mumkin. Shuning uchun u kech oqshomdan uyg'otadi,
+# dastur esa 00:01 gacha kutadi; tundagi va ertalabki urinishlar qolib ketganini oladi.
+START = time(0, 1)
+WAIT_FROM = time(22, 0)
 
 
 def _run_platform(name: str, settings: Settings, context: Context, day: date, run_id: str,
@@ -126,6 +132,27 @@ def command_collect(args, settings: Settings) -> int:
     return 1 if broken else 0
 
 
+def make_plan(settings: Settings, now: datetime, env) -> dict:
+    """Jadval bo'yicha uyg'onganda: kutish soniyalari va olinmay qolgan hisoblar soni."""
+    if now.time() >= WAIT_FROM:
+        start = datetime.combine(now.date() + timedelta(days=1), START, settings.timezone)
+        return {"run": True, "wait": int((start - now).total_seconds()), "missing": None}
+    done = storage.finished_accounts(settings, settings.snapshot_date(now))
+    missing = 0
+    for name in PLATFORMS:
+        if SOURCES[name].configured(settings, env) or not settings.platform(name).get("enabled", True):
+            continue
+        missing += sum(a.account_id not in done for a in load_accounts(settings.config_dir, name)[0])
+    return {"run": missing > 0, "wait": 0, "missing": missing}
+
+
+def command_plan(args, settings: Settings) -> int:
+    plan = make_plan(settings, settings.now(), os.environ)
+    print("run=" + str(plan["run"]).lower())
+    print(f"wait={plan['wait']}")
+    return 0
+
+
 def command_report(args, settings: Settings) -> int:
     print(build_report(settings, settings.snapshot_date(settings.now())))
     return 0
@@ -164,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--lookback-days", type=int)
     collect.add_argument("--limit", type=int, help="sinov uchun: faqat birinchi N ta hisob")
     collect.set_defaults(run=command_collect)
+    commands.add_parser("plan").set_defaults(run=command_plan)
     commands.add_parser("report").set_defaults(run=command_report)
     commands.add_parser("dashboard").set_defaults(run=command_dashboard)
     commands.add_parser("check").set_defaults(run=command_check)

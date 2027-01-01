@@ -1,6 +1,6 @@
 # Ijtimoiy tarmoqlar monitoringi
 
-Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligini **har kecha soat 00:01 da (Toshkent)** avtomatik yig'adi va shu repo'ning `data/` papkasiga yozadi. Har bir yig'ish tugagan, ya'ni oldingi kun sanasi bilan saqlanadi. Kompyuteringiz yoqilgan bo'lishi shart emas: dastur GitHub serverida ishlaydi. Soat 03:01 da zaxira yig'ish bo'ladi, u faqat olinmay qolgan hisoblarni qayta so'raydi.
+Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligini **har kecha soat 00:01 da (Toshkent)** avtomatik yig'adi va shu repo'ning `data/` papkasiga yozadi. Har bir yig'ish tugagan, ya'ni oldingi kun sanasi bilan saqlanadi. Kompyuteringiz yoqilgan bo'lishi shart emas: dastur GitHub serverida ishlaydi. GitHub jadvali kechikishi mumkin, shuning uchun dastur 22:43 dan boshlab bir necha marta uyg'onadi va 00:01 gacha kutadi. Tunda va ertalab zaxira urinishlar bor: ular faqat olinmay qolgan hisoblarni so'raydi, hammasi olingan bo'lsa, darhol tugaydi.
 
 ## Dashboard
 
@@ -52,7 +52,7 @@ Excel hisobot ham tayyorlanadi: **Actions** → oxirgi "Kunlik yig'ish" → **Ar
 
 **Eski postlarni yig'ish.** Xuddi shu oynada `lookback_days` ga masalan `365` yozing. Bir marta qilish yetarli.
 
-**Vaqtni o'zgartirish.** `.github/workflows/collect.yml` dagi `cron` qatori. Vaqt UTC'da yoziladi: Toshkent vaqtidan 5 soat ayiring. Ikkinchi `cron` o'zgarsa, fayl ichidagi `github.event.schedule` qiymatini ham almashtiring.
+**Vaqtni o'zgartirish.** Boshlanish vaqti `collector/__main__.py` dagi `START`, uyg'onish vaqtlari `.github/workflows/collect.yml` dagi `cron` qatorlari. `cron` vaqti UTC'da yoziladi: Toshkent vaqtidan 5 soat ayiring.
 
 **Xato bo'lsa.** Platforma to'xtab qolsa yoki hisoblarining 30 foizdan ko'pi texnik xato bersa, ishga tushirish qizil belgilanadi va GitHub sizga xat yuboradi. Sababi `data/runs.csv` da yoziladi.
 

@@ -100,9 +100,15 @@ def test_report_keeps_formula_like_text_as_text(settings, account):
     assert sheet[2][column].value == "=1+1" and sheet[2][column].data_type == "s"
 
 
-def test_snapshot_date_after_midnight(settings):
-    assert settings.snapshot_date(datetime(2027, 1, 1, 0, 30, tzinfo=TZ)) == DAY2
-    assert settings.snapshot_date(datetime(2027, 1, 1, 6, 0, tzinfo=TZ)) == date(2027, 1, 1)
+def test_snapshot_is_always_the_previous_day(settings):
+    assert settings.snapshot_date(datetime(2027, 1, 1, 0, 1, tzinfo=TZ)) == DAY2
+    assert settings.snapshot_date(datetime(2027, 1, 1, 15, 0, tzinfo=TZ)) == DAY2
+
+
+def test_posts_after_midnight_wait_for_the_next_day(settings, account):
+    late = make_post(when=datetime(2027, 1, 1, 0, 0, 30, tzinfo=TZ))
+    save(settings, account("telegram", "k"), DAY2, 100, posts=[late])
+    assert storage.load_months(settings, "posts", storage.POST_COLUMNS, DAY1).empty
 
 
 def write_list(settings, platform, urls):

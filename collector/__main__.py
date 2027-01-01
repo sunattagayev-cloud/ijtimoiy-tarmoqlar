@@ -5,6 +5,7 @@ python -m collector collect --platforms telegram  faqat bittasi
 python -m collector collect --only-missing        bugun olinmagan hisoblar
 python -m collector collect --lookback-days 365   eski postlarni ham yig'ish
 python -m collector report                        Excel hisobot
+python -m collector dashboard                     brauzerda ochiladigan dashboard
 python -m collector check                         ro'yxatlardagi xatolarni ko'rish
 """
 
@@ -18,6 +19,7 @@ from datetime import date, datetime, time, timedelta
 
 from . import storage
 from .accounts import PLATFORMS, load_accounts
+from .dashboard import build_dashboard
 from .marts import save_latest
 from .models import BLOCKED, ERROR, FINAL_STATUSES, PlatformStop, Result
 from .report import build_report
@@ -123,6 +125,12 @@ def command_report(args, settings: Settings) -> int:
     return 0
 
 
+def command_dashboard(args, settings: Settings) -> int:
+    now = settings.now()
+    print(build_dashboard(settings, settings.snapshot_date(now), now))
+    return 0
+
+
 def command_check(args, settings: Settings) -> int:
     for name in PLATFORMS:
         accounts, problems = load_accounts(settings.config_dir, name)
@@ -151,6 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--limit", type=int, help="sinov uchun: faqat birinchi N ta hisob")
     collect.set_defaults(run=command_collect)
     commands.add_parser("report").set_defaults(run=command_report)
+    commands.add_parser("dashboard").set_defaults(run=command_dashboard)
     commands.add_parser("check").set_defaults(run=command_check)
     args = parser.parse_args(argv)
     return args.run(args, Settings.load())

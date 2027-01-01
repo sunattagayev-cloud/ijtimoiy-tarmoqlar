@@ -41,7 +41,5 @@ class Settings:
         return datetime.now(self.timezone).replace(microsecond=0)
 
     def snapshot_date(self, moment: datetime) -> date:
-        """Yig'ish qaysi kun hisobiga yozilishi (kechikkan tungi ishga tushirish oldingi kunga)."""
-        if moment.hour < int(self.raw["umumiy"]["day_cutoff_hour"]):
-            moment -= timedelta(days=1)
-        return moment.date()
+        """Yig'ish 00:01 da boshlanadi va har doim tugagan, ya'ni oldingi kun hisobiga yoziladi."""
+        return moment.date() - timedelta(days=1)

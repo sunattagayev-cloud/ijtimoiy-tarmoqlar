@@ -13,7 +13,8 @@ TZ = ZoneInfo("Asia/Tashkent")
 
 
 class FakeResponse:
-    def __init__(self, body, url="", status=200):
+    def __init__(self, body, url="", status=200, headers=None):
+        self.headers = headers or {}
         self.status_code = status
         self.url = url
         self.text = body if isinstance(body, str) else json.dumps(body)

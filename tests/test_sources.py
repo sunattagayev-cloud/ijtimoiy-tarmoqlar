@@ -193,6 +193,30 @@ def test_expired_token_stops_platform(account, context, fake_get):
         list(facebook.collect([account("facebook", "a")], context))
 
 
+def test_meta_limit_waits_then_continues(account, context, fake_get, monkeypatch):
+    pauses = []
+    monkeypatch.setattr("collector.sources.graph.time.sleep", pauses.append)
+    answers = [FakeResponse({"error": {"code": 4, "message": "limit"}}, status=403)]
+
+    def route(url, params):
+        if answers:
+            return answers.pop()
+        return FakeResponse({"business_discovery": {"followers_count": 7}},
+                            headers={"x-app-usage": '{"call_count":10,"total_time":81}'})
+
+    fake_get(route)
+    [result] = instagram.collect([account("instagram", "a")], context)
+    assert result.metrics["followers"] == 7
+    assert pauses == [300, 300]  # biri chegara tugagani, biri 81% sarf uchun
+
+
+def test_meta_limit_gives_up_eventually(account, context, fake_get, monkeypatch):
+    monkeypatch.setattr("collector.sources.graph.time.sleep", lambda seconds: None)
+    fake_get(lambda url, params: FakeResponse({"error": {"code": 4, "message": "limit"}}, status=403))
+    with pytest.raises(PlatformStop, match="limiti"):
+        list(instagram.collect([account("instagram", "a")], context))
+
+
 def test_facebook_graph(account, context, fake_get):
     def route(url, params):
         if url.endswith("/uznbu"):

@@ -1,6 +1,6 @@
 # Ijtimoiy tarmoqlar monitoringi
 
-Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligini **har kuni soat 21:37 da (Toshkent)** avtomatik yig'adi va shu repo'ning `data/` papkasiga yozadi. Kompyuteringiz yoqilgan bo'lishi shart emas: dastur GitHub serverida ishlaydi. Soat 23:17 da zaxira yig'ish bo'ladi, u faqat olinmay qolgan hisoblarni qayta so'raydi.
+Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligini **har kecha soat 00:01 da (Toshkent)** avtomatik yig'adi va shu repo'ning `data/` papkasiga yozadi. Har bir yig'ish tugagan, ya'ni oldingi kun sanasi bilan saqlanadi. Kompyuteringiz yoqilgan bo'lishi shart emas: dastur GitHub serverida ishlaydi. Soat 03:01 da zaxira yig'ish bo'ladi, u faqat olinmay qolgan hisoblarni qayta so'raydi.
 
 ## Nimalar yig'iladi
 
@@ -32,7 +32,9 @@ Excel hisobot ham tayyorlanadi: **Actions** → oxirgi "Kunlik yig'ish" → **Ar
 
 **Tashkilot qo'shish yoki o'chirish.** `config/` papkasidagi tegishli Excel faylni (`telegram_urls.xlsx` va h.k.) o'zgartirib, repo'ga qayta yuklang. Ustunlar avvalgidek: `sector`, `name`, `urls`. Yangi hisoblar darhol yig'iladi. Ro'yxatdan olib tashlangan hisobning tarixi saqlanadi, `accounts.csv` da `active = no` bo'ladi.
 
-**Hozir ishga tushirish.** Actions → "Kunlik yig'ish" → **Run workflow**.
+**Hozir ishga tushirish.** Actions → "Kunlik yig'ish" → **Run workflow**. Odatda faqat oldingi kun uchun olinmagan hisoblar yig'iladi; hammasini qayta yig'ish uchun `only_missing` belgisini olib tashlang.
+
+**Kechikish.** GitHub jadvalni band paytlarda bir necha daqiqadan bir soatgacha kechiktirishi mumkin. Sana bundan o'zgarmaydi.
 
 **Eski postlarni yig'ish.** Xuddi shu oynada `lookback_days` ga masalan `365` yozing. Bir marta qilish yetarli.
 

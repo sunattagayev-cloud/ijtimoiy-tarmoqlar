@@ -17,6 +17,7 @@ SOURCE = "instagram_graph_api"
 MEDIA_FIELDS = ("id,caption,media_type,media_product_type,permalink,timestamp,"
                 "like_count,comments_count,view_count")
 TYPES = {"IMAGE": "photo", "VIDEO": "video", "CAROUSEL_ALBUM": "album"}
+PAGE_SIZE = 25  # katta sahifalar Meta'ning soatlik chegarasini tezroq tugatadi
 MISSING_SUBCODE = 2207013  # foydalanuvchi topilmadi yoki professional hisob emas
 
 
@@ -49,7 +50,7 @@ def _collect_one(account: Account, api: GraphApi, user_id: str, context) -> Resu
         after = f".after({cursor})" if cursor else ""
         profile = "name,followers_count,follows_count,media_count," if page == 0 else ""
         fields = (f"business_discovery.username({account.handle})"
-                  f"{{{profile}media.limit(50){after}{{{MEDIA_FIELDS}}}}}")
+                  f"{{{profile}media.limit({PAGE_SIZE}){after}{{{MEDIA_FIELDS}}}}}")
         data = api.call(user_id, fields=fields)["business_discovery"]
         if page == 0:
             title = clean_text(data.get("name"))

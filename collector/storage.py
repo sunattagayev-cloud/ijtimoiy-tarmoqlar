@@ -158,6 +158,8 @@ def save_results(settings: Settings, day: date, moment: datetime, results: list[
     for result in results:
         for post in result.posts:
             published = post.published_at.astimezone(settings.timezone)
+            if published.date() > day:  # yarim tundan keyingi postlar ertangi yig'ishga qoladi
+                continue
             row = {
                 **post.__dict__,
                 "account_id": result.account.account_id,

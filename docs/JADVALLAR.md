@@ -29,7 +29,7 @@ Bitta hisobni ikki tashkilot ko'rsatgan bo'lsa (masalan, `uzrailways_uz`), u bir
 
 | Ustun | Ma'nosi |
 |---|---|
-| `date`, `account_id` | kalit |
+| `date`, `account_id` | kalit. `date` = tugagan kun: 2-yanvar 00:01 dagi yig'ish `01-01` deb yoziladi |
 | `status` | quyidagi jadvalga qarang |
 | `followers` | obunachilar (Telegram guruhida a'zolar) |
 | `following` | obunalar (Instagram, Facebook) |
@@ -73,7 +73,7 @@ Fayl nomi post **chop etilgan** oyga qarab: `posts/2027-01.csv`. Post chiqqanida
 
 | Ustun | Hisoblash |
 |---|---|
-| `followers_change_1d / 7d / 30d` | bugungi obunachilar − N kun oldingi. Shu ikki kundan biri yo'q bo'lsa, bo'sh |
+| `followers_change_1d / 7d / 30d` | oxirgi kundagi obunachilar − undan N kun oldingi. Shu ikki kundan biri yo'q bo'lsa, bo'sh |
 | `posts_7d`, `posts_30d` | shu davrda chiqqan postlar |
 | `avg_views_30d`, `avg_likes_30d`, `avg_comments_30d` | 30 kunlik postlar o'rtachasi |
 | `view_rate_30d_pct` | o'rtacha ko'rish ÷ obunachilar × 100 |

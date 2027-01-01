@@ -4,9 +4,6 @@
 timezone = "Asia/Tashkent"
 # Har kuni shu kundan yangi postlar qayta o'qiladi (ko'rishlar va like'lar yangilanadi).
 lookback_days = 30
-# Yarim tundan keyin shu soatgacha boshlangan yig'ish oldingi kun sanasi bilan yoziladi
-# (GitHub jadvali kechiksa, kun "tushib qolmasligi" uchun).
-day_cutoff_hour = 4
 # Post matnining saqlanadigan uzunligi (belgi).
 text_limit = 1000
 
@@ -23,9 +20,9 @@ max_pages = 10            # 1 sahifa = 50 tagacha video
 
 [instagram]
 enabled = true
-# Meta chegarasi: soatiga 200 ta so'rov. 20 soniya = soatiga 180 ta, hamma hisob 1 soatdan sal ko'proqda olinadi.
-request_interval = 20.0
-max_pages = 6             # 1 sahifa = 50 tagacha post
+# Meta soatlik sarfni cheklaydi. Chegaraga yaqinlashganda dastur o'zi kutadi (sources/graph.py).
+request_interval = 15.0
+max_pages = 12            # 1 sahifa = 25 tagacha post
 api_version = "v26.0"
 
 [facebook]

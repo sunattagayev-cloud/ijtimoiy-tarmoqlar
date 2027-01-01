@@ -40,15 +40,19 @@ const dayOf = X.t.map((t) => Math.floor(t / DAY_MIN));
 const topText = new Map(D.top.i.map((post, k) => [post, k]));
 
 /* Har hisobning odatdagi posti: shu hisob postlari ko'rishlarining medianasi. */
-const typicalViews = (() => {
+const typical = (values) => {
   const lists = A.p.map(() => []);
-  X.a.forEach((a, i) => { if (X.v[i] >= 0 && dayOf[i] < LAST_INDEX) lists[a].push(X.v[i]); });
+  X.a.forEach((a, i) => { if (values[i] >= 0 && dayOf[i] < LAST_INDEX) lists[a].push(values[i]); });
   return lists.map((l) => (l.length >= 5 ? median(l) : null));
-})();
-const viewIndex = (i) => {
-  const usual = typicalViews[X.a[i]];
-  return usual && X.v[i] >= 0 ? X.v[i] / usual : null;
 };
+const typicalViews = typical(X.v), typicalLikes = typical(X.l);
+const indexIn = (values, usual) => (i) => (usual[X.a[i]] && values[i] >= 0 ? values[i] / usual[X.a[i]] : null);
+const viewIndex = indexIn(X.v, typicalViews), likeIndex = indexIn(X.l, typicalLikes);
+/* Instagram ko'rishlarni faqat Reels uchun beradi, Facebook umuman bermaydi: faqat shular tanlansa,
+   vaqt va formatlar reaksiyalar bo'yicha solishtiriladi. */
+const byLikes = () => [...state.platforms].every((p) => ["instagram", "facebook"].includes(PLATFORMS[p].id));
+const postIndex = (i) => (byLikes() ? likeIndex(i) : viewIndex(i));
+const verb = () => (byLikes() ? "reaksiya olgan" : "ko‘rilgan");
 
 /* ------------------------------------------------------------------ 2. Yozuv va DOM */
 
@@ -613,7 +617,7 @@ function groupedIndex(posts, keyOf) {
   const groups = new Map();
   posts.forEach((i) => {
     if (dayOf[i] >= LAST_INDEX) return;
-    const value = viewIndex(i);
+    const value = postIndex(i);
     if (value === null) return;
     const key = keyOf(i);
     if (!groups.has(key)) groups.set(key, []);
@@ -637,7 +641,7 @@ function findings(data) {
   if (silent.length) add(String(silent.length), "ta tashkilotning mingdan ortiq obunachisi bor, lekin bu davrda post chiqarmagan. Eng kattasi: ", orgLink(silent[0].org), `, ${short(silent[0].followers)} obunachi.`);
   const hours = groupedIndex(data.posts, hourOf).filter((g) => g.n >= 30).sort((a, b) => b.value - a.value);
   const worst = hours[hours.length - 1], hourText = (g) => `${String(g.key).padStart(2, "0")}:00`;
-  if (hours.length >= 6 && hours[0].value / worst.value >= 1.1) add(hourText(hours[0]), `Shu soatda chiqqan postlar eng yaxshi ko‘riladi (odatdagiga nisbatan ${relative(hours[0].value)}). Eng sust soat ${hourText(worst)} (${relative(worst.value)}).`);
+  if (hours.length >= 6 && hours[0].value / worst.value >= 1.1) add(hourText(hours[0]), `Shu soatda chiqqan postlar eng ko‘p ${byLikes() ? "reaksiya oladi" : "ko‘riladi"} (odatdagiga nisbatan ${relative(hours[0].value)}). Eng sust soat ${hourText(worst)} (${relative(worst.value)}).`);
   const ranked = data.rows.filter((r) => r.views).sort((a, b) => b.views - a.views), all = ranked.reduce((n, r) => n + r.views, 0);
   if (ranked.length >= 20) add(percent(ranked.slice(0, 10).reduce((n, r) => n + r.views, 0) / all * 100), "Hamma ko‘rishlarning shuncha qismi 10 ta tashkilotga to‘g‘ri keladi. Birinchisi: ", orgLink(ranked[0].org), ".");
   return list.length ? h("ul", { class: "finds" }, list.slice(0, 5)) : h("p", { class: "empty" }, "Bu tanlovda ajralib turadigan holat topilmadi. Kengroq davr yoki boshqa sohani tanlang.");
@@ -795,7 +799,7 @@ const HEAT = ["var(--h1)", "var(--h2)", "var(--h3)", "var(--h4)", "var(--h5)", "
 function heatmap(data) {
   const byIndex = state.heat === "index", cells = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => []));
   data.posts.forEach((i) => {
-    const value = byIndex ? (dayOf[i] < LAST_INDEX ? viewIndex(i) : null) : 1;
+    const value = byIndex ? (dayOf[i] < LAST_INDEX ? postIndex(i) : null) : 1;
     if (value !== null) cells[weekday(dayOf[i])][hourOf(i)].push(value);
   });
   const value = (list) => (byIndex ? (list.length >= 5 ? median(list) : null) : list.length || null);
@@ -805,8 +809,8 @@ function heatmap(data) {
   const text = (v) => (v === null ? "kam ma’lumot" : byIndex ? relative(v) : full(v));
   return figure({
     title: "Qaysi vaqtda post chiqarish yaxshiroq",
-    note: byIndex ? "Postlar shu hisobning odatdagi postiga nisbatan necha barobar ko‘rilgan. Rangsiz katakda 5 tadan kam post bor." : "Hafta kuni va soat bo‘yicha chiqqan postlar soni.",
-    tools: switcher("Xarita turi", [["index", "Ko‘rilishi"], ["count", "Postlar soni"]], state.heat, (id) => { state.heat = id; update(); }),
+    note: byIndex ? `Postlar shu hisobning odatdagi postiga nisbatan qancha ${verb()}. Rangsiz katakda 5 tadan kam post bor.` : "Hafta kuni va soat bo‘yicha chiqqan postlar soni.",
+    tools: switcher("Xarita turi", [["index", "Natijasi"], ["count", "Postlar soni"]], state.heat, (id) => { state.heat = id; update(); }),
     draw: (box) => {
       if (!flat.length) return box.append(h("p", { class: "empty" }, "Xarita uchun post yetarli emas. Davrni kengaytiring."));
       const grid = h("div", { class: "heat" }, h("span"), Array.from({ length: 24 }, (_, k) => h("span", { class: "hour" }, k % 3 ? "" : String(k).padStart(2, "0"))));
@@ -825,7 +829,7 @@ function heatmap(data) {
           grid.append(withTip(button, () => [`${WEEKDAYS[d]}, ${hour}:00–${hour}:59`, [...(byIndex ? [["Odatdagiga nisbatan", text(v)]] : []), ["Postlar", full(list.length)]]]));
         });
       });
-      box.append(grid, h("div", { class: "scale" }, h("span", null, byIndex ? "kam ko‘rilgan" : "kam"), h("div", null, HEAT.map((c) => swatch(c))), h("span", null, byIndex ? "ko‘p ko‘rilgan" : "ko‘p")));
+      box.append(grid, h("div", { class: "scale" }, h("span", null, byIndex ? `kam ${verb()}` : "kam"), h("div", null, HEAT.map((c) => swatch(c))), h("span", null, byIndex ? `ko‘p ${verb()}` : "ko‘p")));
       if (!still()) grid.animate([{ opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 600, easing: "ease-out" });
     },
     table: () => dataTable(["Soat", ...WEEKDAYS_SHORT], Array.from({ length: 24 }, (_, k) => [`${String(k).padStart(2, "0")}:00`, ...cells.map((row) => { const v = value(row[k]); return v === null ? "–" : text(v); })])),
@@ -836,9 +840,9 @@ function typePerformance(data) {
   const reach = Math.max(...rows.map((r) => Math.abs(Math.log2(r.value || 0.1))), 0.2);
   return figure({
     title: "Qaysi format yaxshi ishlaydi",
-    note: "Shu hisobning odatdagi postiga nisbatan. Ko‘k ko‘proq, qizil kamroq ko‘rilganini bildiradi.",
+    note: `Shu hisobning odatdagi postiga nisbatan. Ko‘k: ko‘proq ${verb()}, qizil: kamroq.`,
     draw: (box) => {
-      if (!rows.length) return box.append(h("p", { class: "empty" }, "Solishtirish uchun har formatdan kamida 20 ta post kerak. Davrni kengaytiring."));
+      if (rows.length < 2) return box.append(h("p", { class: "empty" }, "Solishtirish uchun kamida ikki format va har formatdan kamida 20 ta post kerak. Davrni kengaytiring."));
       const width = Math.max(280, box.clientWidth), line = 42, height = rows.length * line + 24, left = 150, right = 54, mid = left + (width - left - right) / 2;
       const svg = s("svg", { viewBox: `0 0 ${width} ${height}`, height, role: "img", "aria-label": "Formatlar samaradorligi" });
       svg.append(s("line", { class: "base-line", x1: mid, x2: mid, y1: 0, y2: height - 20 }), Object.assign(s("text", { x: mid, y: height - 4, "text-anchor": "middle" }), { textContent: "odatdagi post" }));
@@ -973,7 +977,7 @@ function viewHealth() {
     ["Ko‘rishlar", "Davr ichida chiqqan postlarning hozirgacha yig‘ilgan ko‘rishlari. Telegram 1 000 dan katta sonni yaxlitlaydi, Instagram faqat Reels ko‘rishlarini beradi va reklama orqali ko‘rishlarni ham qo‘shadi."],
     ["Ko‘rish darajasi", "Post ko‘rishlari ÷ obunachilar. Tashkilotning o‘rtadagi (mediana) posti olinadi. 100% dan yuqori bo‘lsa, postni obuna bo‘lmaganlar ham ko‘rgan."],
     ["Faollik darajasi", "(Reaksiya + izoh) ÷ obunachilar, har post uchun o‘rtacha. Telegram izohlar sonini ochiq bermaydi."],
-    ["Odatdagiga nisbatan (×)", "Post ko‘rishlari ÷ shu hisob postlarining medianasi. Kamida 5 ta posti bor hisoblar uchun. Oxirgi kun postlari kirmaydi, ular hali ko‘rish yig‘yapti."],
+    ["Odatdagiga nisbatan", "Post ko‘rishlari ÷ shu hisob postlarining medianasi. Faqat Instagram tanlansa, ko‘rishlar o‘rniga reaksiyalar olinadi. Kamida 5 ta posti bor hisoblar uchun. Oxirgi kun postlari kirmaydi, ular hali ko‘rish yig‘yapti."],
     ["Umumiy hisob", "Bitta sahifani ikki tashkilot ko‘rsatgan bo‘lsa, u ikkalasining qatorida turadi, umumiy sonlarda esa bir marta hisoblanadi."],
   ];
   return [

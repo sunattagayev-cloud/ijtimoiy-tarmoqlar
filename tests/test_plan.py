@@ -25,7 +25,7 @@ def listed(settings):
     return settings
 
 
-@pytest.mark.parametrize("hour, minute, wait", [(22, 43, 78 * 60), (23, 59, 120)])
+@pytest.mark.parametrize("hour, minute, wait", [(20, 0, 241 * 60), (22, 43, 78 * 60), (23, 59, 120)])
 def test_evening_run_waits_until_one_minute_past_midnight(listed, hour, minute, wait):
     plan = make_plan(listed, datetime(2027, 1, 2, hour, minute, tzinfo=TZ), NO_KEYS)
     assert plan["run"] and plan["wait"] == wait
@@ -42,3 +42,10 @@ def test_backup_run_stops_when_everything_is_collected(listed):
     account = load_accounts(listed.config_dir, "telegram")[0][0]
     storage.save_results(listed, date(2027, 1, 1), now, [Result(account=account, source="t", status=OK)])
     assert make_plan(listed, now, NO_KEYS) == {"run": False, "wait": 0, "missing": 0}
+
+
+def test_early_evening_attempt_does_not_hold_a_runner(listed):
+    account = load_accounts(listed.config_dir, "telegram")[0][0]
+    now = datetime(2027, 1, 2, 18, 43, tzinfo=TZ)
+    storage.save_results(listed, date(2027, 1, 1), now, [Result(account=account, source="t", status=OK)])
+    assert make_plan(listed, now, NO_KEYS)["run"] is False

@@ -1,6 +1,6 @@
 # Ijtimoiy tarmoqlar monitoringi
 
-Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligini **har kecha soat 00:01 da (Toshkent)** avtomatik yig'adi va shu repo'ning `data/` papkasiga yozadi. Har bir yig'ish tugagan, ya'ni oldingi kun sanasi bilan saqlanadi. Kompyuteringiz yoqilgan bo'lishi shart emas: dastur GitHub serverida ishlaydi. GitHub jadvali kechikishi mumkin, shuning uchun dastur 22:43 dan boshlab bir necha marta uyg'onadi va 00:01 gacha kutadi. Tunda va ertalab zaxira urinishlar bor: ular faqat olinmay qolgan hisoblarni so'raydi, hammasi olingan bo'lsa, darhol tugaydi.
+Tashkilotlarning Telegram, YouTube, Instagram va Facebook'dagi faolligini **har kecha soat 00:01 da (Toshkent)** avtomatik yig'adi va shu repo'ning `data/` papkasiga yozadi. Har bir yig'ish tugagan, ya'ni oldingi kun sanasi bilan saqlanadi. Kompyuteringiz yoqilgan bo'lishi shart emas: dastur GitHub serverida ishlaydi. GitHub jadvali kechikishi mumkin, shuning uchun dastur 18:43 dan boshlab bir necha marta uyg'onadi va 00:01 gacha kutadi. Tunda va ertalab zaxira urinishlar bor: ular faqat olinmay qolgan hisoblarni so'raydi, hammasi olingan bo'lsa, darhol tugaydi.
 
 ## Dashboard
 

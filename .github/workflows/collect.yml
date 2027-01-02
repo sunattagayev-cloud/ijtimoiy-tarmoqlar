@@ -2,11 +2,16 @@ name: Kunlik yig'ish
 
 on:
   schedule:
-    # GitHub vaqti UTC. Toshkent = UTC+5. GitHub jadvalni kechiktirishi yoki o'tkazib yuborishi
-    # mumkin, shuning uchun urinishlar bir nechta. Ortiqchasi hech narsa qilmay tugaydi.
-    - cron: "43 17 * * *"   # 22:43, 00:01 gacha kutadi
-    - cron: "13 18 * * *"   # 23:13, 00:01 gacha kutadi
-    - cron: "43 18 * * *"   # 23:43, 00:01 gacha kutadi
+    # GitHub vaqti UTC. Toshkent = UTC+5. GitHub jadvalni bir necha soatga kechiktirishi yoki
+    # o'tkazib yuborishi mumkin (2027-01-02 da 2 soatdan ko'p kechikdi). Shuning uchun urinishlar
+    # oqshomdan boshlanadi: 20:00 dan keyin yetib kelgani 00:01 gacha kutadi, qolgani darhol tugaydi.
+    - cron: "43 13 * * *"   # 18:43
+    - cron: "43 14 * * *"   # 19:43
+    - cron: "43 15 * * *"   # 20:43
+    - cron: "43 16 * * *"   # 21:43
+    - cron: "43 17 * * *"   # 22:43
+    - cron: "13 18 * * *"   # 23:13
+    - cron: "43 18 * * *"   # 23:43
     - cron: "23 19 * * *"   # 00:23 zaxira: faqat olinmay qolgan hisoblar
     - cron: "17 21 * * *"   # 02:17 zaxira
     - cron: "37 23 * * *"   # 04:37 zaxira
@@ -35,7 +40,7 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 270
     outputs:
       run: ${{ steps.plan.outputs.run || 'true' }}
     steps:

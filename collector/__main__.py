@@ -35,7 +35,7 @@ MAX_FAILED_SHARE = 0.3
 # GitHub jadvali kechikishi yoki tushib qolishi mumkin. Shuning uchun u kech oqshomdan uyg'otadi,
 # dastur esa 00:01 gacha kutadi; tundagi va ertalabki urinishlar qolib ketganini oladi.
 START = time(0, 1)
-WAIT_FROM = time(22, 0)
+WAIT_FROM = time(20, 0)
 
 
 def _run_platform(name: str, settings: Settings, context: Context, day: date, run_id: str,
